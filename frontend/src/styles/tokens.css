@@ -1,0 +1,74 @@
+/* Design tokens. Every other stylesheet uses these and nothing else. */
+:root {
+  --color-text: #14171f;
+  --color-text-2: #3f4656;
+  --color-muted: #545b6b;
+  --color-bg: #f3f4f7;
+  --color-surface: #ffffff;
+  --color-border: #dde0e8;
+  --color-border-strong: #8a91a3;
+  --color-line: #eceef3;
+  --color-skeleton: #eceef3;
+  --color-action: #2f4bd8;
+  --color-action-dark: #1f34a3;
+  --color-action-tint: #e3e7fb;
+  --color-on-action: #ffffff;
+  --color-ink: #14171f;
+  --color-on-ink: #ffffff;
+  --color-wait-bg: #ffefc7;
+  --color-wait-fg: #7a4b00;
+  --color-wait-soft: #fff8e5;
+  --color-ok-bg: #d6f2e9;
+  --color-ok-fg: #0b5d4b;
+  --color-no-bg: #fde3e3;
+  --color-no-fg: #9b1c1c;
+  --color-high: #a8440f;
+  --color-overlay: rgb(20 23 31 / 45%);
+
+  --font-body: Inter, system-ui, sans-serif;
+  --font-heading: "Space Grotesk", Inter, system-ui, sans-serif;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 14px;
+  --text-lg: 17px;
+  --text-xl: 19px;
+  --text-2xl: 24px;
+  --text-3xl: 34px;
+  --weight-medium: 500;
+  --weight-semi: 600;
+  --weight-bold: 700;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
+
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  --radius-pill: 999px;
+
+  --tap: 44px;
+  --tap-lg: 48px;
+  --card-height: 272px;
+  --card-min: 300px;
+  --content-width: 1200px;
+  --form-width: 680px;
+  --col-main: 640px;
+  --col-side: 280px;
+  --border-width: 1px;
+  --border-thick: 2px;
+  --avatar: 28px;
+  --avatar-lg: 40px;
+  --thumb-height: 120px;
+  --search-min: 280px;
+  --field-min: 240px;
+  --file-min: 180px;
+  --auth-width: 420px;
+  --dialog-width: 480px;
+}

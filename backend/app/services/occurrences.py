@@ -1,0 +1,83 @@
+"""Occurrence creation and the status changes. The rules themselves live in rules.py."""
+
+import logging
+import uuid
+from datetime import UTC, date, datetime
+from zoneinfo import ZoneInfo
+
+from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.orm import Session
+
+from .. import scope
+from ..deps import Ctx
+from ..errors import AppError
+from ..models import Comment, Occurrence, OccurrenceEvent, Task, Team
+from ..rules import TRANSITIONS, Action, require, state_of
+from .recurrence import due_dates
+
+log = logging.getLogger("tasks")
+
+
+def team_today(team: Team, now: datetime | None = None) -> date:
+    """Today's date in the team's timezone."""
+    now = now or datetime.now(UTC)
+    return now.astimezone(ZoneInfo(team.timezone)).date()
+
+
+def ensure_occurrences(db: Session, task: Task, today: date) -> int:
+    """Create every missing occurrence. Safe to run twice, even at the same moment."""
+    dates = due_dates(
+        task.recurrence_type, task.start_date, task.end_date, task.weekdays, today
+    )
+    if not dates:
+        return 0
+    stmt = (
+        insert(Occurrence)
+        .values([{"task_id": task.id, "scheduled_date": d} for d in dates])
+        .on_conflict_do_nothing(index_elements=["task_id", "scheduled_date"])
+        .returning(Occurrence.id)
+    )
+    return len(db.execute(stmt).all())
+
+
+def run_scheduler(db: Session, now: datetime | None = None, team_id: uuid.UUID | None = None) -> int:
+    """Generate due occurrences for every task of every team, or of one team."""
+    created = 0
+    teams = select(Team) if team_id is None else select(Team).where(Team.id == team_id)
+    for team in db.scalars(teams):
+        today = team_today(team, now)
+        for task in db.scalars(scope.tasks_query(team.id)):
+            created += ensure_occurrences(db, task, today)
+        db.commit()
+    return created
+
+
+def transition(
+    db: Session, ctx: Ctx, occurrence_id, action: Action, note: str = ""
+) -> Occurrence:
+    """Apply one status change. The row is locked, so two people can't both win."""
+    occ, task = scope.team_occurrence(db, ctx.team.id, occurrence_id, lock=True)
+    t = require(action, state_of(occ.work_status, occ.approval_status),
+                task.creator_id == ctx.user.id)
+    note = note.strip()
+    if action is Action.REJECT and not note:
+        raise AppError(422, "Please say what needs to change")
+    occ.work_status, occ.approval_status = t.target[0].value, t.target[1].value
+    now = datetime.now(UTC)
+    if action is Action.COMPLETE:
+        occ.completed_by, occ.completed_at = ctx.user.id, now
+    elif action is Action.APPROVE:
+        occ.approved_by, occ.approved_at = ctx.user.id, now
+    else:
+        occ.completed_by = occ.completed_at = None
+        db.add(Comment(occurrence_id=occ.id, author_id=ctx.user.id,
+                       content=f"Changes requested: {note}"))
+    db.add(OccurrenceEvent(occurrence_id=occ.id, actor_id=ctx.user.id,
+                           type=t.event.value, note=note))
+    db.commit()
+    log.info("occurrence %s: %s by %s", occ.id, action.value, ctx.user.id)
+    return occ
+
+
+assert set(TRANSITIONS) == set(Action)  # every action has a rule

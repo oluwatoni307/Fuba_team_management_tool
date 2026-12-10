@@ -1,0 +1,31 @@
+.filters { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.filters .input { width: auto; flex: 0 0 auto; }
+.filters .search { flex: 1 1 var(--search-min); }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--card-min), 1fr)); gap: var(--space-5); }
+.card {
+  display: flex; flex-direction: column; gap: var(--space-3); height: var(--card-height); padding: var(--space-5);
+  background: var(--color-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-xl);
+  color: var(--color-text);
+}
+.card:hover { border-color: var(--color-border-strong); color: var(--color-text); }
+.card__top { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); }
+.card__name { font-family: var(--font-heading); font-weight: var(--weight-semi); font-size: var(--text-xl); }
+.ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card__meta { display: flex; align-items: center; gap: var(--space-2); color: var(--color-text-2); font-weight: var(--weight-medium); }
+.card__alert { min-height: var(--space-5); color: var(--color-wait-fg); font-size: var(--text-sm); font-weight: var(--weight-semi); }
+.card__foot {
+  margin-top: auto; padding-top: var(--space-3); border-top: var(--border-width) solid var(--color-line);
+  display: flex; justify-content: space-between; align-items: center; gap: var(--space-2);
+}
+.pill { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill); font-size: var(--text-xs); font-weight: var(--weight-semi); white-space: nowrap; }
+.pill--pending { background: var(--color-surface); color: var(--color-text-2); border: var(--border-width) dashed var(--color-border-strong); }
+.pill--upcoming { background: var(--color-bg); color: var(--color-text-2); border: var(--border-width) solid var(--color-border); }
+.pill--awaiting { background: var(--color-wait-bg); color: var(--color-wait-fg); }
+.pill--approved { background: var(--color-ok-bg); color: var(--color-ok-fg); }
+.pill--rejected { background: var(--color-no-bg); color: var(--color-no-fg); }
+.prio { font-size: var(--text-xs); font-weight: var(--weight-semi); color: var(--color-text-2); white-space: nowrap; }
+.prio--high { color: var(--color-high); }
+@media (max-width: 700px) {
+  .card-grid { grid-template-columns: 1fr; }
+  .card { height: auto; min-height: var(--card-height); }
+}
