@@ -3,15 +3,17 @@
   --color-text: #14171f;
   --color-text-2: #3f4656;
   --color-muted: #545b6b;
-  --color-bg: #f3f4f7;
+  --color-bg: #f6f8fc;
   --color-surface: #ffffff;
-  --color-border: #dde0e8;
-  --color-border-strong: #8a91a3;
-  --color-line: #eceef3;
-  --color-skeleton: #eceef3;
-  --color-action: #2f4bd8;
-  --color-action-dark: #1f34a3;
-  --color-action-tint: #e3e7fb;
+  --color-surface-tonal: #eef2fa;
+  --color-surface-high: #e6ebf5;
+  --color-border: #d9dfec;
+  --color-border-strong: #8790a5;
+  --color-line: #e9edf5;
+  --color-skeleton: #e6ebf5;
+  --color-action: #3454d1;
+  --color-action-dark: #223bb0;
+  --color-action-tint: #dce3ff;
   --color-on-action: #ffffff;
   --color-ink: #14171f;
   --color-on-ink: #ffffff;
@@ -52,6 +54,8 @@
   --radius-xl: 16px;
   --radius-2xl: 20px;
   --radius-pill: 999px;
+  --shadow-1: 0 1px 2px rgb(20 23 31 / 6%), 0 1px 3px 1px rgb(20 23 31 / 4%);
+  --shadow-2: 0 2px 6px 2px rgb(20 23 31 / 6%), 0 1px 2px rgb(20 23 31 / 8%);
 
   --tap: 44px;
   --tap-lg: 48px;
