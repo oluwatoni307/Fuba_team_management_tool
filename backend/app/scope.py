@@ -16,12 +16,12 @@ from .models import Artifact, Membership, Occurrence, Task, TaskParticipant, Tea
 
 
 def team_for_user(db: Session, user_id: uuid.UUID) -> Team | None:
-    team_id = db.scalar(
-        select(Membership.team_id)
+    return db.scalar(
+        select(Team)
+        .join(Membership, Membership.team_id == Team.id)
         .where(Membership.user_id == user_id)
         .order_by(Membership.created_at)
     )
-    return db.get(Team, team_id) if team_id else None
 
 
 def tasks_query(team_id: uuid.UUID) -> Select[Any]:

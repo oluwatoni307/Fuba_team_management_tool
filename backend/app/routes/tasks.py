@@ -20,7 +20,7 @@ router = APIRouter(prefix="/api", tags=["tasks"])
 def list_tasks(q: str = "", status: str = "", responsible_id: uuid.UUID | None = None,
                ctx: Ctx = Depends(current_ctx), db: Session = Depends(get_db)):
     if get_settings().lazy_schedule:  # no background loop here (serverless): catch up on open
-        occurrences.run_scheduler(db, team_id=ctx.team.id)
+        occurrences.run_scheduler(db, team=ctx.team)
     return views.list_cards(db, ctx, team_today(ctx.team), q, status, responsible_id)
 
 

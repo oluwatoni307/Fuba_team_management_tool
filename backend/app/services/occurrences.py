@@ -41,15 +41,40 @@ def ensure_occurrences(db: Session, task: Task, today: date) -> int:
     return len(db.execute(stmt).all())
 
 
-def run_scheduler(db: Session, now: datetime | None = None, team_id: uuid.UUID | None = None) -> int:
+def run_scheduler(
+    db: Session,
+    now: datetime | None = None,
+    team_id: uuid.UUID | None = None,
+    team: Team | None = None,
+) -> int:
     """Generate due occurrences for every task of every team, or of one team."""
     created = 0
-    teams = select(Team) if team_id is None else select(Team).where(Team.id == team_id)
-    for team in db.scalars(teams):
-        today = team_today(team, now)
-        for task in db.scalars(scope.tasks_query(team.id)):
-            created += ensure_occurrences(db, task, today)
-        db.commit()
+    if team is not None:
+        team_list = [team]
+    else:
+        stmt = select(Team) if team_id is None else select(Team).where(Team.id == team_id)
+        team_list = list(db.scalars(stmt))
+    for t in team_list:
+        today = team_today(t, now)
+        values = [
+            {"task_id": task.id, "scheduled_date": d}
+            for task in db.scalars(scope.tasks_query(t.id))
+            for d in due_dates(
+                task.recurrence_type, task.start_date, task.end_date, task.weekdays, today
+            )
+        ]
+        if not values:
+            continue
+        ins = (
+            insert(Occurrence)
+            .values(values)
+            .on_conflict_do_nothing(index_elements=["task_id", "scheduled_date"])
+            .returning(Occurrence.id)
+        )
+        n = len(db.execute(ins).all())
+        if n:
+            created += n
+            db.commit()
     return created
 
 

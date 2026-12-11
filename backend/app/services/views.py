@@ -6,7 +6,7 @@ from typing import Any
 
 from sqlalchemy import and_, func, select
 from sqlalchemy.dialects.postgresql import distinct_on
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from .. import scope
 from ..deps import Ctx
@@ -36,16 +36,30 @@ def _count_by(db: Session, model: Any, ids: list[uuid.UUID]) -> dict[uuid.UUID, 
     return dict(db.execute(select(col, func.count()).where(col.in_(ids)).group_by(col)).all())
 
 
-def _per_task(db: Session, task_ids: list[uuid.UUID], *conditions: Any) -> dict[uuid.UUID, int]:
-    col = Occurrence.task_id
-    stmt = select(col, func.count()).where(col.in_(task_ids), *conditions).group_by(col)
-    return dict(db.execute(stmt).all())
+def _task_counts(
+    db: Session, task_ids: list[uuid.UUID], today: date
+) -> tuple[dict[uuid.UUID, int], dict[uuid.UUID, int]]:
+    rows = db.execute(
+        select(
+            Occurrence.task_id,
+            func.count(Occurrence.id).filter(
+                Occurrence.scheduled_date <= today,
+                Occurrence.approval_status != Approval.APPROVED.value,
+            ),
+            func.count(Occurrence.id).filter(
+                Occurrence.approval_status == Approval.AWAITING.value,
+            ),
+        )
+        .where(Occurrence.task_id.in_(task_ids))
+        .group_by(Occurrence.task_id)
+    ).all()
+    return {r[0]: r[1] for r in rows}, {r[0]: r[2] for r in rows}
 
 
 def list_cards(db: Session, ctx: Ctx, today: date, q: str = "", status: str = "",
                responsible_id: uuid.UUID | None = None) -> list[Row]:
     stmt = scope.tasks_query(ctx.team.id).options(
-        selectinload(Task.responsible), selectinload(Task.participant_rows))
+        joinedload(Task.responsible), selectinload(Task.participant_rows))
     if q.strip():
         safe = q.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         stmt = stmt.where(Task.name.ilike(f"%{safe}%", escape="\\"))
@@ -53,15 +67,16 @@ def list_cards(db: Session, ctx: Ctx, today: date, q: str = "", status: str = ""
         stmt = stmt.where(Task.responsible_id == responsible_id)
     tasks = list(db.scalars(stmt))
     ids = [t.id for t in tasks]
+    if not ids:
+        return []
     current = {o.task_id: o for o in db.scalars(
         select(Occurrence).where(Occurrence.task_id.in_(ids), Occurrence.scheduled_date <= today)
         .ext(distinct_on(Occurrence.task_id))
         .order_by(Occurrence.task_id, Occurrence.scheduled_date.desc()))}
-    not_approved = Occurrence.approval_status != Approval.APPROVED.value
-    open_n = _per_task(db, ids, Occurrence.scheduled_date <= today, not_approved)
-    wait_n = _per_task(db, ids, Occurrence.approval_status == Approval.AWAITING.value)
+    open_n, wait_n = _task_counts(db, ids, today)
     occ_ids = [o.id for o in current.values()]
-    files, notes = _count_by(db, Artifact, occ_ids), _count_by(db, Comment, occ_ids)
+    files = _count_by(db, Artifact, occ_ids) if occ_ids else {}
+    notes = _count_by(db, Comment, occ_ids) if occ_ids else {}
     cards: list[Row] = []
     for t in tasks:
         cur = current.get(t.id)
