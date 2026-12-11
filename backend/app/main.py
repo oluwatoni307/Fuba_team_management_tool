@@ -12,6 +12,7 @@ from .db import SessionLocal
 from .deps import require_xhr
 from .errors import AppError
 from .routes import auth, cron, files, tasks
+from .security import COOKIE, read_session
 from .services.occurrences import run_scheduler
 
 log = logging.getLogger("scheduler")
@@ -73,7 +74,15 @@ if _dist.is_dir():
 
 
 @app.get("/{path:path}", include_in_schema=False)
-def spa_fallback(path: str):
-    if path == "api" or path.startswith("api/") or not _index.is_file():
+def spa_fallback(path: str, request: Request):
+    if "{" in path:
+        if not read_session(request.cookies.get(COOKIE)):
+            raise AppError(401, "Please sign in")
+        raise AppError(404, "Not Found")
+    if path == "api" or path.startswith("api/"):
+        if not read_session(request.cookies.get(COOKIE)):
+            raise AppError(401, "Please sign in")
+        raise AppError(404, "Not Found")
+    if not _index.is_file():
         raise AppError(404, "Not Found")
     return FileResponse(_index)

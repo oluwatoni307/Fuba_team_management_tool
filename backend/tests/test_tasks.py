@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import date, timedelta
 
 import pytest
 from conftest import task_body, today
@@ -80,3 +80,22 @@ def test_one_time_date_moves_only_while_untouched(team):
     t2 = ada.post("/api/tasks", json=task_body(ids)).json()
     ada.post(f"/api/occurrences/{t2['current_occurrence_id']}/comments", json={"content": "hi"})
     assert ada.put(f"/api/tasks/{t2['id']}", json=task_body(ids, start_date=later)).status_code == 409
+
+
+def test_recurring_weekday_edit_removes_unspent_future_occurrences(team):
+    ada, ids = team["clients"]["ada"], team["ids"]
+    body = task_body(
+        ids,
+        recurrence_type="permanent",
+        weekdays=list(range(7)),
+    )
+    task = ada.post("/api/tasks", json=body).json()
+    body["weekdays"] = [0]
+    r = ada.put(f"/api/tasks/{task['id']}", json=body)
+    assert r.status_code == 200
+    history = ada.get(f"/api/tasks/{task['id']}/occurrences").json()
+    future = [item for item in history if item["scheduled_date"] >= str(today())]
+    assert all(
+        date.fromisoformat(item["scheduled_date"]).weekday() == 0
+        for item in future
+    )

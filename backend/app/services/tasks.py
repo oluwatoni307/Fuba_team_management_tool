@@ -2,7 +2,7 @@
 
 from datetime import date
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from .. import scope
@@ -56,6 +56,35 @@ def _move_one_time(db: Session, task: Task, new_start: date) -> None:
     occ.scheduled_date = new_start
 
 
+def _occurrence_touched(db: Session, occ: Occurrence) -> bool:
+    return any(
+        db.scalar(select(func.count()).where(col == occ.id))
+        for col in (OccurrenceEvent.occurrence_id, Artifact.occurrence_id, Comment.occurrence_id)
+    )
+
+
+def _remove_obsolete_future_occurrences(db: Session, task: Task, today: date) -> None:
+    """Drop untouched future occurrences that no longer match the edited schedule."""
+    occurrences = db.scalars(
+        select(Occurrence)
+        .where(Occurrence.task_id == task.id, Occurrence.scheduled_date >= today)
+        .order_by(Occurrence.scheduled_date)
+    )
+    obsolete = []
+    for occ in occurrences:
+        scheduled = occ.scheduled_date
+        if task.recurrence_type == Recurrence.ONE_TIME.value:
+            keep = scheduled == task.start_date
+        elif scheduled < task.start_date or (task.end_date and scheduled > task.end_date):
+            keep = False
+        else:
+            keep = scheduled.weekday() in task.weekdays
+        if not keep and not _occurrence_touched(db, occ):
+            obsolete.append(occ.id)
+    if obsolete:
+        db.execute(delete(Occurrence).where(Occurrence.id.in_(obsolete)))
+
+
 def update_task(db: Session, ctx: Ctx, task_id, data: TaskIn, today: date) -> Task:
     task = scope.team_task(db, ctx.team.id, task_id)
     if task.creator_id != ctx.user.id:
@@ -80,6 +109,7 @@ def update_task(db: Session, ctx: Ctx, task_id, data: TaskIn, today: date) -> Ta
     task.priority, task.responsible_id = data.priority.value, data.responsible_id
     task.recurrence_type, task.start_date = data.recurrence_type.value, start
     task.end_date, task.weekdays = data.end_date, weekdays
+    _remove_obsolete_future_occurrences(db, task, today)
     _set_participants(task, set(data.participant_ids))
     db.flush()
     ensure_occurrences(db, task, today)

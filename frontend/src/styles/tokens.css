@@ -59,6 +59,11 @@
 
   --tap: 44px;
   --tap-lg: 48px;
+  --menu-width: 170px;
+  --menu-max-height: 280px;
+  --calendar-width: 296px;
+  --calendar-day: 44px;
+  --calendar-nav: 44px;
   --card-height: 272px;
   --card-min: 300px;
   --content-width: 1200px;

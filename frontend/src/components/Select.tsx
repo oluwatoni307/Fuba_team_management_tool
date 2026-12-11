@@ -16,6 +16,8 @@ interface Props {
 export function Select({ value, options, onChange, ariaLabel }: Props) {
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const optionRefs = useRef<Array<HTMLButtonElement | null>>([])
   const current = options.find((o) => o.value === value) ?? options[0]
 
   useEffect(() => {
@@ -34,6 +36,12 @@ export function Select({ value, options, onChange, ariaLabel }: Props) {
     }
   }, [open])
 
+  useEffect(() => {
+    if (!open) return
+    const index = options.findIndex((o) => o.value === value)
+    requestAnimationFrame(() => optionRefs.current[Math.max(index, 0)]?.focus())
+  }, [open, options, value])
+
   return (
     <div className="m3-select" ref={root}>
       <button
@@ -42,7 +50,14 @@ export function Select({ value, options, onChange, ariaLabel }: Props) {
         aria-label={ariaLabel}
         aria-haspopup="listbox"
         aria-expanded={open}
+        ref={trigger}
         onClick={() => setOpen((v) => !v)}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            setOpen(true)
+          }
+        }}
       >
         <span className="ellipsis">{current?.label ?? ''}</span>
         <svg className={`m3-select__icon${open ? ' is-open' : ''}`} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -50,11 +65,32 @@ export function Select({ value, options, onChange, ariaLabel }: Props) {
         </svg>
       </button>
       {open && (
-        <ul className="m3-menu" role="listbox" aria-label={ariaLabel}>
-          {options.map((o) => (
+        <ul
+          className="m3-menu"
+          role="listbox"
+          aria-label={ariaLabel}
+          onKeyDown={(e) => {
+            const index = optionRefs.current.findIndex((item) => item === document.activeElement)
+            let next = index
+            if (e.key === 'ArrowDown') next = Math.min(options.length - 1, index + 1)
+            else if (e.key === 'ArrowUp') next = Math.max(0, index - 1)
+            else if (e.key === 'Home') next = 0
+            else if (e.key === 'End') next = options.length - 1
+            else if (e.key === 'Escape') {
+              e.preventDefault()
+              setOpen(false)
+              trigger.current?.focus()
+              return
+            } else return
+            e.preventDefault()
+            optionRefs.current[next]?.focus()
+          }}
+        >
+          {options.map((o, index) => (
             <li key={o.value} role="option" aria-selected={o.value === value}>
               <button
                 type="button"
+                ref={(node) => { optionRefs.current[index] = node }}
                 className={`m3-menu__item${o.value === value ? ' is-active' : ''}`}
                 onClick={() => { onChange(o.value); setOpen(false) }}
               >

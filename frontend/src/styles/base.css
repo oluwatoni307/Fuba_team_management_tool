@@ -62,7 +62,7 @@ textarea.input { padding: var(--space-3); resize: vertical; }
 
 /* Material 3 dropdown menu & date/search polish */
 input[type="date"].input { display: flex; align-items: center; }
-.m3-select { position: relative; min-width: 170px; }
+.m3-select { position: relative; min-width: var(--menu-width); }
 .m3-select__btn {
   display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
   text-align: left; cursor: pointer;
@@ -70,14 +70,14 @@ input[type="date"].input { display: flex; align-items: center; }
 .m3-select__icon { flex: none; color: var(--color-muted); transition: transform .15s; }
 .m3-select__icon.is-open { transform: rotate(180deg); }
 .m3-menu {
-  position: absolute; top: calc(100% + 6px); left: 0; min-width: 100%; max-height: 280px; overflow-y: auto;
-  margin: 0; padding: 6px; list-style: none; z-index: 30;
+  position: absolute; top: calc(100% + var(--space-2)); left: 0; min-width: 100%; max-height: var(--menu-max-height); overflow-y: auto;
+  margin: 0; padding: var(--space-2); list-style: none; z-index: 30;
   background: var(--color-surface); border-radius: var(--radius-xl); box-shadow: var(--shadow-2);
   border: var(--border-width) solid var(--color-line);
 }
 .m3-menu__item {
   width: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
-  min-height: 40px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-lg);
+  min-height: var(--tap); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-lg);
   background: transparent; color: var(--color-text); font: inherit; font-weight: 400;
   text-align: left; cursor: pointer; transition: background-color .12s;
 }
@@ -86,22 +86,22 @@ input[type="date"].input { display: flex; align-items: center; }
 
 /* Material 3 calendar popover */
 .m3-calendar {
-  position: absolute; top: calc(100% + 6px); left: 0; width: 296px; padding: var(--space-3); z-index: 30;
+  position: absolute; top: calc(100% + var(--space-2)); left: 0; width: min(var(--calendar-width), calc(100vw - var(--space-7) - var(--space-7))); padding: var(--space-3); z-index: 30;
   background: var(--color-surface); border-radius: var(--radius-2xl); box-shadow: var(--shadow-2);
   border: var(--border-width) solid var(--color-line);
 }
 .m3-cal__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-2); }
 .m3-cal__title { font-family: var(--font-heading); font-weight: var(--weight-semi); font-size: var(--text-md); }
 .m3-cal__nav {
-  width: 34px; height: 34px; border: 0; border-radius: 50%; background: transparent;
+  width: var(--calendar-nav); height: var(--calendar-nav); border: 0; border-radius: 50%; background: transparent;
   color: var(--color-text); font-size: var(--text-xl); line-height: 1; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center;
 }
 .m3-cal__nav:hover { background: var(--color-surface-tonal); }
-.m3-cal__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+.m3-cal__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--border-width); text-align: center; }
 .m3-cal__wk { font-size: var(--text-xs); color: var(--color-muted); font-weight: var(--weight-semi); padding: var(--space-1) 0; }
 .m3-cal__day {
-  width: 36px; height: 36px; margin: 0 auto; border: 0; border-radius: 50%;
+  width: var(--calendar-day); height: var(--calendar-day); margin: 0 auto; border: 0; border-radius: 50%;
   background: transparent; color: var(--color-text); font: inherit; font-size: var(--text-sm);
   cursor: pointer; transition: background-color .12s;
 }

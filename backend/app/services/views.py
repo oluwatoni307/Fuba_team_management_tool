@@ -1,5 +1,3 @@
-"""The read side: dashboard cards, task details, history and occurrence details."""
-
 import uuid
 from datetime import date
 from typing import Any
@@ -14,9 +12,7 @@ from ..models import Artifact, Comment, Occurrence, OccurrenceEvent, Task, User
 from ..rules import Action, Approval, Status, allowed, display_status, state_of
 
 Row = dict[str, Any]
-ORDER = {Status.AWAITING: 0, Status.REJECTED: 1, Status.PENDING: 2,
-         Status.UPCOMING: 3, Status.APPROVED: 4}
-
+ORDER = {Status.AWAITING: 0, Status.REJECTED: 1, Status.PENDING: 2, Status.UPCOMING: 3, Status.APPROVED: 4}
 
 def user_out(u: User) -> Row:
     return {"id": u.id, "name": u.name, "email": u.email}
@@ -29,16 +25,12 @@ def _who(people: dict[uuid.UUID, User], user_id: uuid.UUID | None) -> Row | None
 
 def members(db: Session, team_id: uuid.UUID) -> list[Row]:
     return [user_out(u) for u in scope.team_users(db, team_id)]
-
-
 def _count_by(db: Session, model: Any, ids: list[uuid.UUID]) -> dict[uuid.UUID, int]:
     col = model.occurrence_id
     return dict(db.execute(select(col, func.count()).where(col.in_(ids)).group_by(col)).all())
 
 
-def _task_counts(
-    db: Session, task_ids: list[uuid.UUID], today: date
-) -> tuple[dict[uuid.UUID, int], dict[uuid.UUID, int]]:
+def _task_counts(db: Session, task_ids: list[uuid.UUID], today: date) -> tuple[dict, dict]:
     rows = db.execute(
         select(
             Occurrence.task_id,
@@ -113,8 +105,6 @@ def task_detail(db: Session, ctx: Ctx, task_id: uuid.UUID, today: date) -> Row:
         "participants": [user_out(r.user) for r in t.participant_rows],
         "current_occurrence_id": cur, "can_edit": t.creator_id == ctx.user.id,
     }
-
-
 def history(db: Session, ctx: Ctx, task_id: uuid.UUID, today: date, limit: int,
             before: date | None = None) -> list[Row]:
     scope.team_task(db, ctx.team.id, task_id)
@@ -151,12 +141,10 @@ def occurrence_detail(db: Session, ctx: Ctx, occurrence_id: uuid.UUID) -> Row:
         "can_complete": allowed(Action.COMPLETE, state, is_creator),
         "can_review": allowed(Action.APPROVE, state, is_creator),
         "creator": user_out(task.creator),
-        "artifacts": [{"id": a.id, "file_name": a.file_name, "file_type": a.file_type,
-                       "size": a.size, "uploaded_by": _who(people, a.uploaded_by),
-                       "created_at": a.created_at} for a in arts],
-        "comments": [{"id": c.id, "author": _who(people, c.author_id),
-                      "content": c.content, "created_at": c.created_at} for c in notes],
-        "events": [{"id": e.id, "type": e.type, "note": e.note,
-                    "actor": _who(people, e.actor_id), "created_at": e.created_at}
-                   for e in events],
+        "artifacts": [{"id": a.id, "file_name": a.file_name, "file_type": a.file_type, "size": a.size,
+                       "uploaded_by": _who(people, a.uploaded_by), "created_at": a.created_at} for a in arts],
+        "comments": [{"id": c.id, "author": _who(people, c.author_id), "content": c.content,
+                      "created_at": c.created_at} for c in notes],
+        "events": [{"id": e.id, "type": e.type, "note": e.note, "actor": _who(people, e.actor_id),
+                    "created_at": e.created_at} for e in events],
     }

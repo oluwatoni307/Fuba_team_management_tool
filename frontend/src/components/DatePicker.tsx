@@ -26,6 +26,7 @@ export function DatePicker({ value, min, onChange, ariaLabel }: Props) {
   const [open, setOpen] = useState(false)
   const [ym, setYm] = useState<[number, number]>(() => parseMonth(value || min || ''))
   const root = useRef<HTMLDivElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     if (open) setYm(parseMonth(value || min || ''))
@@ -65,7 +66,14 @@ export function DatePicker({ value, min, onChange, ariaLabel }: Props) {
         className="input m3-select__btn"
         aria-label={ariaLabel}
         aria-expanded={open}
+        ref={trigger}
         onClick={() => setOpen((v) => !v)}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            setOpen(true)
+          }
+        }}
       >
         <span className={value ? '' : 'muted'}>{value ? shortDate(value) : 'Select date'}</span>
         <svg className="m3-select__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -74,7 +82,27 @@ export function DatePicker({ value, min, onChange, ariaLabel }: Props) {
         </svg>
       </button>
       {open && (
-        <div className="m3-calendar" role="dialog" aria-label={ariaLabel || 'Choose date'}>
+        <div
+          className="m3-calendar"
+          role="dialog"
+          aria-label={ariaLabel || 'Choose date'}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') {
+              e.preventDefault()
+              setOpen(false)
+              trigger.current?.focus()
+              return
+            }
+            if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return
+            const buttons = Array.from(root.current?.querySelectorAll<HTMLButtonElement>('.m3-cal__day:not(:disabled)') ?? [])
+            const index = buttons.findIndex((button) => button === document.activeElement)
+            if (index < 0) return
+            const delta = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' ? -7 : e.key === 'ArrowDown' ? 7 : 0
+            e.preventDefault()
+            const next = e.key === 'Home' ? 0 : e.key === 'End' ? buttons.length - 1 : Math.max(0, Math.min(buttons.length - 1, index + delta))
+            buttons[next]?.focus()
+          }}
+        >
           <div className="m3-cal__head">
             <button type="button" className="m3-cal__nav" aria-label="Previous month" onClick={() => shift(-1)}>‹</button>
             <span className="m3-cal__title">{monthLabel}</span>

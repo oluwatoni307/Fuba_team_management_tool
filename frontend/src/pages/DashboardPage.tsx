@@ -14,7 +14,11 @@ type ViewMode = 'cards' | 'table'
 const VIEW_KEY = 'tt:view'
 
 function loadView(): ViewMode {
-  try { return localStorage.getItem(VIEW_KEY) === 'cards' ? 'cards' : 'table' } catch { return 'table' }
+  try {
+    const saved = localStorage.getItem(VIEW_KEY)
+    if (saved === 'cards' || saved === 'table') return saved
+  } catch { /* Storage can be unavailable in privacy modes. */ }
+  return window.innerWidth <= 700 ? 'cards' : 'table'
 }
 
 const STATUSES = [['', 'All statuses'], ['pending', 'Pending'], ['awaiting', 'Awaiting approval'],
