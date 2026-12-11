@@ -1,6 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "cd frontend && npm install && npm run build",
+  "outputDirectory": "frontend/dist",
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/index.py" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ],
   "crons": [{ "path": "/api/cron/daily", "schedule": "0 3 * * *" }],
   "functions": {
     "index.py": { "excludeFiles": "{frontend/node_modules/**,backend/tests/**,backend/scripts/**}" }
