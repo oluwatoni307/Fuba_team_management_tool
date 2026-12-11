@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from sqlalchemy.exc import IntegrityError
 
 from .config import get_settings
@@ -66,6 +66,14 @@ def health():
 
 
 _dist = Path(get_settings().frontend_dir)
+_index = _dist / "index.html"
 if _dist.is_dir():
     # Serves the built web app; any other page address falls back to index.html.
     app.frontend("/", directory=_dist, fallback="index.html")
+
+
+@app.get("/{path:path}", include_in_schema=False)
+def spa_fallback(path: str):
+    if path == "api" or path.startswith("api/") or not _index.is_file():
+        raise AppError(404, "Not Found")
+    return FileResponse(_index)
