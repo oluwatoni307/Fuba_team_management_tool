@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../api'
 import { useAuth } from '../auth'
+import { DatePicker } from '../components/DatePicker'
 import { ErrorBox, Loading } from '../components/States'
 import { Select } from '../components/Select'
 import { Weekdays } from '../components/Weekdays'
@@ -52,6 +53,7 @@ export function TaskFormPage() {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
+    if (f.recurrence_type === 'period' && !f.end_date) { setError('Please pick an end date'); return }
     setBusy(true); setError(null)
     const body = { ...f, participant_ids: f.participant_ids.filter((p) => p !== f.responsible_id),
       end_date: f.recurrence_type === 'period' ? f.end_date || null : null, weekdays: recurring ? f.weekdays : [] }
@@ -105,11 +107,11 @@ export function TaskFormPage() {
         {recurring && <Weekdays value={f.weekdays} onChange={(v) => set('weekdays', v)} />}
         <div className="form-grid">
           <label className="field">{recurring ? 'Starts' : 'Date'}
-            <input className="input" type="date" required min={editing ? undefined : me.today} value={f.start_date} onChange={(e) => set('start_date', e.target.value)} />
+            <DatePicker ariaLabel={recurring ? 'Starts' : 'Date'} min={editing ? undefined : me.today} value={f.start_date} onChange={(v) => set('start_date', v)} />
           </label>
           {f.recurrence_type === 'period' && (
             <label className="field">Ends (included)
-              <input className="input" type="date" required min={f.start_date} value={f.end_date} onChange={(e) => set('end_date', e.target.value)} />
+              <DatePicker ariaLabel="Ends (included)" min={f.start_date} value={f.end_date} onChange={(v) => set('end_date', v)} />
             </label>
           )}
         </div>
