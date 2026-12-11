@@ -89,7 +89,7 @@ input[type="date"].input { display: flex; align-items: center; }
   transition: background-color var(--motion-fast) var(--motion-ease);
 }
 .m3-menu__item:hover { background: var(--color-surface-tonal); }
-.m3-menu__item.is-active { background: var(--color-action-tint); color: var(--color-action-dark); font-weight: var(--weight-semi); }
+.m3-menu__item.is-active { background: var(--color-action-tint); color: var(--color-ink); font-weight: var(--weight-semi); }
 
 /* Material 3 calendar popover */
 .m3-calendar {

@@ -1,22 +1,23 @@
 /* Design tokens. Every other stylesheet uses these and nothing else. */
 :root {
-  --color-text: #14171f;
-  --color-text-2: #3f4656;
-  --color-muted: #545b6b;
-  --color-bg: #f6f8fc;
-  --color-surface: #ffffff;
-  --color-surface-tonal: #eef2fa;
-  --color-surface-high: #e6ebf5;
-  --color-border: #d9dfec;
-  --color-border-strong: #8790a5;
-  --color-line: #e9edf5;
-  --color-skeleton: #e6ebf5;
-  --color-action: #3454d1;
-  --color-action-dark: #223bb0;
-  --color-action-tint: #dce3ff;
-  --color-on-action: #ffffff;
-  --color-ink: #14171f;
-  --color-on-ink: #ffffff;
+  --color-text: #1A2A44;
+  --color-text-2: #4D6A88;
+  --color-muted: #4D6A88;
+  --color-bg: #E9EEF4;
+  --color-surface: #F9FBFD;
+  --color-surface-tonal: #E9EEF4;
+  --color-surface-high: #C7D8E8;
+  --color-border: #C7D8E8;
+  --color-border-strong: #4D6A88;
+  --color-line: #E9EEF4;
+  --color-skeleton: #C7D8E8;
+  --color-action: #1A2A44;
+  --color-action-dark: #4D6A88;
+  --color-action-tint: #C7D8E8;
+  --color-accent: #8AA8C7;
+  --color-on-action: #F9FBFD;
+  --color-ink: #1A2A44;
+  --color-on-ink: #F9FBFD;
   --color-wait-bg: #ffefc7;
   --color-wait-fg: #7a4b00;
   --color-wait-soft: #fff8e5;
@@ -25,7 +26,7 @@
   --color-no-bg: #fde3e3;
   --color-no-fg: #9b1c1c;
   --color-high: #a8440f;
-  --color-overlay: rgb(20 23 31 / 45%);
+  --color-overlay: rgb(26 42 68 / 45%);
 
   --font-body: Inter, system-ui, sans-serif;
   --font-heading: "Space Grotesk", Inter, system-ui, sans-serif;
@@ -54,8 +55,8 @@
   --radius-xl: 16px;
   --radius-2xl: 20px;
   --radius-pill: 999px;
-  --shadow-1: 0 1px 2px rgb(20 23 31 / 6%), 0 1px 3px 1px rgb(20 23 31 / 4%);
-  --shadow-2: 0 2px 6px 2px rgb(20 23 31 / 6%), 0 1px 2px rgb(20 23 31 / 8%);
+  --shadow-1: 0 1px 2px rgb(26 42 68 / 6%), 0 1px 3px 1px rgb(26 42 68 / 4%);
+  --shadow-2: 0 2px 6px 2px rgb(26 42 68 / 6%), 0 1px 2px rgb(26 42 68 / 8%);
   --motion-fast: 120ms;
   --motion-standard: 160ms;
   --motion-ease: cubic-bezier(0.2, 0, 0, 1);

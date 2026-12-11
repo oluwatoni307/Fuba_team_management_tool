@@ -10,7 +10,7 @@
   transition: background-color var(--motion-fast) var(--motion-ease),
     color var(--motion-fast) var(--motion-ease);
 }
-.seg-view__btn[aria-pressed="true"] { background: var(--color-action-tint); color: var(--color-action-dark); }
+.seg-view__btn[aria-pressed="true"] { background: var(--color-action-tint); color: var(--color-ink); }
 .filters { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 .filters .input { width: auto; flex: 0 0 auto; }
 .filters .search { flex: 1 1 var(--search-min); }
