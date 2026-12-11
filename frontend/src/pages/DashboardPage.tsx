@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { api } from '../api'
 import { useAuth } from '../auth'
 import { PriorityMark, StatusPill } from '../components/Marks'
+import { Select } from '../components/Select'
 import { EmptyBox, ErrorBox, Loading } from '../components/States'
 import { TaskCard } from '../components/TaskCard'
 import { initials, longDate, plural, shortDate } from '../lib/format'
@@ -100,13 +101,18 @@ export function DashboardPage() {
       </div>
       <div className="filters">
         <input className="input search" type="search" aria-label="Search tasks by name" placeholder="Search by task name" value={q} onChange={(e) => setQ(e.target.value)} />
-        <select className="input" aria-label="Filter by status" value={status} onChange={(e) => setStatus(e.target.value)}>
-          {STATUSES.map(([v, label]) => <option key={v} value={v}>{label}</option>)}
-        </select>
-        <select className="input" aria-label="Filter by responsible person" value={who} onChange={(e) => setWho(e.target.value)}>
-          <option value="">Anyone responsible</option>
-          {(members.data ?? []).map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
-        </select>
+        <Select
+          ariaLabel="Filter by status"
+          value={status}
+          options={STATUSES.map(([v, label]) => ({ value: v, label }))}
+          onChange={setStatus}
+        />
+        <Select
+          ariaLabel="Filter by responsible person"
+          value={who}
+          options={[{ value: '', label: 'Anyone responsible' }, ...(members.data ?? []).map((m) => ({ value: m.id, label: m.name }))]}
+          onChange={setWho}
+        />
       </div>
       {cards.error && <ErrorBox message="Tasks didn’t load. Check your connection and try again." onRetry={cards.reload} />}
       {!cards.error && !cards.data && <Loading />}

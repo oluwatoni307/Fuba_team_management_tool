@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../api'
 import { useAuth } from '../auth'
 import { ErrorBox, Loading } from '../components/States'
+import { Select } from '../components/Select'
 import { Weekdays } from '../components/Weekdays'
 import { daysText, shortDate } from '../lib/format'
 import { useLoad } from '../lib/useLoad'
@@ -82,9 +83,12 @@ export function TaskFormPage() {
         </fieldset>
         <div className="form-grid">
           <label className="field">Responsible person
-            <select className="input" value={f.responsible_id} onChange={(e) => set('responsible_id', e.target.value)}>
-              {members.data.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
-            </select>
+            <Select
+              ariaLabel="Responsible person"
+              value={f.responsible_id}
+              options={members.data.map((m) => ({ value: m.id, label: m.name }))}
+              onChange={(v) => set('responsible_id', v)}
+            />
           </label>
           <fieldset className="field"><legend>Participants</legend>
             <div className="row" style={{ gap: 'var(--space-2)' }}>
