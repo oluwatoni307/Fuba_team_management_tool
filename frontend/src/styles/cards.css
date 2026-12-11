@@ -6,7 +6,9 @@
 .seg-view__btn {
   min-height: var(--tap); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill);
   background: transparent; color: var(--color-text-2); font: inherit; font-size: var(--text-sm);
-  font-weight: var(--weight-semi); cursor: pointer; transition: background-color .15s, color .15s;
+  font-weight: var(--weight-semi); cursor: pointer;
+  transition: background-color var(--motion-fast) var(--motion-ease),
+    color var(--motion-fast) var(--motion-ease);
 }
 .seg-view__btn[aria-pressed="true"] { background: var(--color-action-tint); color: var(--color-action-dark); }
 .filters { display: flex; flex-wrap: wrap; gap: var(--space-3); }
@@ -14,9 +16,11 @@
 .filters .search { flex: 1 1 var(--search-min); }
 .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--card-min), 1fr)); gap: var(--space-5); }
 .card {
-  display: flex; flex-direction: column; gap: var(--space-3); height: var(--card-height); padding: var(--space-5);
+  display: flex; flex-direction: column; gap: var(--space-3); height: var(--card-height); min-width: 0; padding: var(--space-5);
   background: var(--color-surface); border-radius: var(--radius-2xl); box-shadow: var(--shadow-1);
-  color: var(--color-text); transition: box-shadow .15s, transform .15s;
+  color: var(--color-text);
+  transition: box-shadow var(--motion-standard) var(--motion-ease),
+    transform var(--motion-standard) var(--motion-ease);
 }
 .card:hover { box-shadow: var(--shadow-2); transform: translateY(-1px); color: var(--color-text); }
 .card__top { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); }
@@ -28,6 +32,8 @@
   margin-top: auto; padding-top: var(--space-3); border-top: var(--border-width) solid var(--color-line);
   display: flex; justify-content: space-between; align-items: center; gap: var(--space-2);
 }
+.card__foot > .muted.small { min-width: 0; white-space: normal; }
+.pill { transition: background-color var(--motion-standard) var(--motion-ease), color var(--motion-standard) var(--motion-ease); }
 .pill { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill); font-size: var(--text-xs); font-weight: var(--weight-semi); white-space: nowrap; }
 .pill--pending { background: var(--color-surface); color: var(--color-text-2); border: var(--border-width) dashed var(--color-border-strong); }
 .pill--upcoming { background: var(--color-bg); color: var(--color-text-2); border: var(--border-width) solid var(--color-border); }
@@ -57,4 +63,5 @@
 @media (max-width: 700px) {
   .card-grid { grid-template-columns: 1fr; }
   .card { height: auto; min-height: var(--card-height); }
+  .card__foot { align-items: flex-start; flex-direction: column; }
 }

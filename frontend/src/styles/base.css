@@ -26,7 +26,9 @@ a:hover { color: var(--color-action-dark); }
   min-height: var(--tap); padding: 0 var(--space-5); border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-pill); background: var(--color-surface); color: var(--color-text);
   font: inherit; font-weight: var(--weight-semi); cursor: pointer;
-  transition: background-color .15s, border-color .15s, box-shadow .15s;
+  transition: background-color var(--motion-standard) var(--motion-ease),
+    border-color var(--motion-standard) var(--motion-ease),
+    box-shadow var(--motion-standard) var(--motion-ease);
 }
 .btn:hover { background: var(--color-surface-tonal); border-color: var(--color-border-strong); color: var(--color-text); }
 .btn:disabled { background: var(--color-line); color: var(--color-muted); cursor: not-allowed; box-shadow: none; }
@@ -43,7 +45,7 @@ a:hover { color: var(--color-action-dark); }
 .input {
   width: 100%; min-height: var(--tap); padding: 0 var(--space-3); border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-lg); background: var(--color-surface); color: var(--color-text);
-  font: inherit; font-weight: 400; transition: border-color .15s;
+  font: inherit; font-weight: 400; transition: border-color var(--motion-fast) var(--motion-ease);
 }
 .input:hover { border-color: var(--color-border-strong); }
 textarea.input { padding: var(--space-3); resize: vertical; }
@@ -54,7 +56,9 @@ textarea.input { padding: var(--space-3); resize: vertical; }
 .toggle {
   min-height: var(--tap); padding: 0 var(--space-4); border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-pill); background: var(--color-surface); color: var(--color-text);
-  font: inherit; cursor: pointer; transition: background-color .15s, border-color .15s;
+  font: inherit; cursor: pointer;
+  transition: background-color var(--motion-fast) var(--motion-ease),
+    border-color var(--motion-fast) var(--motion-ease);
 }
 .toggle[aria-pressed="true"] { border: var(--border-thick) solid var(--color-action); background: var(--color-action-tint); font-weight: var(--weight-semi); }
 .toggle--dark[aria-pressed="true"] { background: var(--color-ink); color: var(--color-on-ink); border-color: var(--color-ink); }
@@ -67,19 +71,22 @@ input[type="date"].input { display: flex; align-items: center; }
   display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
   text-align: left; cursor: pointer;
 }
-.m3-select__icon { flex: none; color: var(--color-muted); transition: transform .15s; }
+.m3-select__icon { flex: none; color: var(--color-muted); transition: transform var(--motion-fast) var(--motion-ease); }
 .m3-select__icon.is-open { transform: rotate(180deg); }
 .m3-menu {
   position: absolute; top: calc(100% + var(--space-2)); left: 0; min-width: 100%; max-height: var(--menu-max-height); overflow-y: auto;
   margin: 0; padding: var(--space-2); list-style: none; z-index: 30;
   background: var(--color-surface); border-radius: var(--radius-xl); box-shadow: var(--shadow-2);
   border: var(--border-width) solid var(--color-line);
+  transform-origin: top left;
+  animation: popover-enter var(--motion-standard) var(--motion-ease) both;
 }
 .m3-menu__item {
   width: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
   min-height: var(--tap); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-lg);
   background: transparent; color: var(--color-text); font: inherit; font-weight: 400;
-  text-align: left; cursor: pointer; transition: background-color .12s;
+  text-align: left; cursor: pointer;
+  transition: background-color var(--motion-fast) var(--motion-ease);
 }
 .m3-menu__item:hover { background: var(--color-surface-tonal); }
 .m3-menu__item.is-active { background: var(--color-action-tint); color: var(--color-action-dark); font-weight: var(--weight-semi); }
@@ -89,6 +96,8 @@ input[type="date"].input { display: flex; align-items: center; }
   position: absolute; top: calc(100% + var(--space-2)); left: 0; width: min(var(--calendar-width), calc(100vw - var(--space-7) - var(--space-7))); padding: var(--space-3); z-index: 30;
   background: var(--color-surface); border-radius: var(--radius-2xl); box-shadow: var(--shadow-2);
   border: var(--border-width) solid var(--color-line);
+  transform-origin: top left;
+  animation: popover-enter var(--motion-standard) var(--motion-ease) both;
 }
 .m3-cal__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-2); }
 .m3-cal__title { font-family: var(--font-heading); font-weight: var(--weight-semi); font-size: var(--text-md); }
@@ -103,9 +112,30 @@ input[type="date"].input { display: flex; align-items: center; }
 .m3-cal__day {
   width: var(--calendar-day); height: var(--calendar-day); margin: 0 auto; border: 0; border-radius: 50%;
   background: transparent; color: var(--color-text); font: inherit; font-size: var(--text-sm);
-  cursor: pointer; transition: background-color .12s;
+  cursor: pointer; transition: background-color var(--motion-fast) var(--motion-ease);
 }
 .m3-cal__day:hover:not(:disabled) { background: var(--color-surface-tonal); }
 .m3-cal__day.is-today:not(.is-selected) { border: var(--border-width) solid var(--color-action); color: var(--color-action); font-weight: var(--weight-semi); }
 .m3-cal__day.is-selected { background: var(--color-action); color: var(--color-on-action); font-weight: var(--weight-semi); }
 .m3-cal__day:disabled { color: var(--color-border-strong); opacity: .45; cursor: not-allowed; }
+
+input[type="date"].date-picker__native { display: none; }
+
+@keyframes popover-enter {
+  from { opacity: 0; transform: translateY(calc(-1 * var(--space-1))) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 700px) {
+  input[type="date"].date-picker__native { display: flex; }
+  .date-picker__custom { display: none; }
+}

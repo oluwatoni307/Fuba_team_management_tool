@@ -10,9 +10,7 @@ interface Props {
 
 const WEEKDAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']
 
-function toIso(y: number, m: number, d: number): string {
-  return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`
-}
+const toIso = (y: number, m: number, d: number): string => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`
 
 function parseMonth(iso: string): [number, number] {
   const [y, m] = iso.split('-').map(Number)
@@ -21,12 +19,14 @@ function parseMonth(iso: string): [number, number] {
   return [now.getFullYear(), now.getMonth()]
 }
 
-/** Material 3 calendar popover replacing OS-default <input type="date">. */
+/** Custom desktop calendar with a native mobile date control. */
 export function DatePicker({ value, min, onChange, ariaLabel }: Props) {
   const [open, setOpen] = useState(false)
   const [ym, setYm] = useState<[number, number]>(() => parseMonth(value || min || ''))
   const root = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
+
+  const close = (restoreFocus: boolean) => { setOpen(false); if (restoreFocus) requestAnimationFrame(() => trigger.current?.focus()) }
 
   useEffect(() => {
     if (open) setYm(parseMonth(value || min || ''))
@@ -34,12 +34,16 @@ export function DatePicker({ value, min, onChange, ariaLabel }: Props) {
 
   useEffect(() => {
     if (!open) return
-    const onDown = (e: MouseEvent) => {
-      if (root.current && !root.current.contains(e.target as Node)) setOpen(false)
-    }
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false)
-    }
+    requestAnimationFrame(() => {
+      const buttons = Array.from(root.current?.querySelectorAll<HTMLButtonElement>('.m3-cal__day:not(:disabled)') ?? [])
+      ;(buttons.find((button) => button.classList.contains('is-selected')) ?? buttons[0])?.focus()
+    })
+  }, [open, ym, value, min])
+
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e: MouseEvent) => { if (root.current && !root.current.contains(e.target as Node)) setOpen(false) }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close(true) }
     document.addEventListener('mousedown', onDown)
     document.addEventListener('keydown', onKey)
     return () => {
@@ -49,18 +53,26 @@ export function DatePicker({ value, min, onChange, ariaLabel }: Props) {
   }, [open])
 
   const [year, month] = ym
-  const firstDow = (new Date(year, month, 1).getDay() + 6) % 7
-  const daysInMonth = new Date(year, month + 1, 0).getDate()
+  const firstDow = (new Date(year, month, 1).getDay() + 6) % 7, daysInMonth = new Date(year, month + 1, 0).getDate()
   const monthLabel = new Date(year, month, 1).toLocaleString('en-GB', { month: 'long', year: 'numeric' })
   const todayIso = new Date().toISOString().slice(0, 10)
 
   const shift = (delta: number) => {
-    const d = new Date(year, month + delta, 1)
-    setYm([d.getFullYear(), d.getMonth()])
+    const next = new Date(year, month + delta, 1)
+    setYm([next.getFullYear(), next.getMonth()])
   }
 
   return (
-    <div className="m3-select" ref={root}>
+    <div className="date-picker">
+      <input
+        className="input date-picker__native"
+        type="date"
+        aria-label={ariaLabel}
+        min={min}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      <div className="m3-select date-picker__custom" ref={root}>
       <button
         type="button"
         className="input m3-select__btn"
@@ -89,8 +101,7 @@ export function DatePicker({ value, min, onChange, ariaLabel }: Props) {
           onKeyDown={(e) => {
             if (e.key === 'Escape') {
               e.preventDefault()
-              setOpen(false)
-              trigger.current?.focus()
+              close(true)
               return
             }
             if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return
@@ -123,7 +134,7 @@ export function DatePicker({ value, min, onChange, ariaLabel }: Props) {
                   type="button"
                   disabled={disabled}
                   className={`m3-cal__day${selected ? ' is-selected' : ''}${isToday ? ' is-today' : ''}`}
-                  onClick={() => { onChange(iso); setOpen(false) }}
+                  onClick={() => { onChange(iso); close(true) }}
                 >
                   {day}
                 </button>
@@ -132,6 +143,7 @@ export function DatePicker({ value, min, onChange, ariaLabel }: Props) {
           </div>
         </div>
       )}
+      </div>
     </div>
   )
 }

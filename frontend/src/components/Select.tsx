@@ -20,13 +20,18 @@ export function Select({ value, options, onChange, ariaLabel }: Props) {
   const optionRefs = useRef<Array<HTMLButtonElement | null>>([])
   const current = options.find((o) => o.value === value) ?? options[0]
 
+  const closeMenu = (restoreFocus: boolean) => {
+    setOpen(false)
+    if (restoreFocus) requestAnimationFrame(() => trigger.current?.focus())
+  }
+
   useEffect(() => {
     if (!open) return
     const onDown = (e: MouseEvent) => {
       if (root.current && !root.current.contains(e.target as Node)) setOpen(false)
     }
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false)
+      if (e.key === 'Escape') closeMenu(true)
     }
     document.addEventListener('mousedown', onDown)
     document.addEventListener('keydown', onKey)
@@ -78,8 +83,7 @@ export function Select({ value, options, onChange, ariaLabel }: Props) {
             else if (e.key === 'End') next = options.length - 1
             else if (e.key === 'Escape') {
               e.preventDefault()
-              setOpen(false)
-              trigger.current?.focus()
+              closeMenu(true)
               return
             } else return
             e.preventDefault()
@@ -87,12 +91,14 @@ export function Select({ value, options, onChange, ariaLabel }: Props) {
           }}
         >
           {options.map((o, index) => (
-            <li key={o.value} role="option" aria-selected={o.value === value}>
+            <li key={o.value} role="presentation">
               <button
                 type="button"
+                role="option"
+                aria-selected={o.value === value}
                 ref={(node) => { optionRefs.current[index] = node }}
                 className={`m3-menu__item${o.value === value ? ' is-active' : ''}`}
-                onClick={() => { onChange(o.value); setOpen(false) }}
+                onClick={() => { onChange(o.value); closeMenu(true) }}
               >
                 <span className="ellipsis">{o.label}</span>
                 {o.value === value && <span aria-hidden="true">✓</span>}
