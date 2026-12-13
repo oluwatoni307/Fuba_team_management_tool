@@ -83,6 +83,11 @@ def spa_fallback(path: str, request: Request):
         if not read_session(request.cookies.get(COOKIE)):
             raise AppError(401, "Please sign in")
         raise AppError(404, "Not Found")
+    if path and _dist.is_dir():
+        dist_root = _dist.resolve()
+        candidate = (dist_root / path).resolve()
+        if candidate.is_relative_to(dist_root) and candidate.is_file():
+            return FileResponse(candidate)
     if not _index.is_file():
         raise AppError(404, "Not Found")
     return FileResponse(_index)

@@ -45,7 +45,7 @@ export function Select({ value, options, onChange, ariaLabel }: Props) {
     if (!open) return
     const index = options.findIndex((o) => o.value === value)
     requestAnimationFrame(() => optionRefs.current[Math.max(index, 0)]?.focus())
-  }, [open, options, value])
+  }, [open])
 
   return (
     <div className="m3-select" ref={root}>

@@ -38,7 +38,7 @@ export function DatePicker({ value, min, onChange, ariaLabel }: Props) {
       const buttons = Array.from(root.current?.querySelectorAll<HTMLButtonElement>('.m3-cal__day:not(:disabled)') ?? [])
       ;(buttons.find((button) => button.classList.contains('is-selected')) ?? buttons[0])?.focus()
     })
-  }, [open, ym, value, min])
+  }, [open])
 
   useEffect(() => {
     if (!open) return
@@ -64,14 +64,6 @@ export function DatePicker({ value, min, onChange, ariaLabel }: Props) {
 
   return (
     <div className="date-picker">
-      <input
-        className="input date-picker__native"
-        type="date"
-        aria-label={ariaLabel}
-        min={min}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-      />
       <div className="m3-select date-picker__custom" ref={root}>
       <button
         type="button"
@@ -144,6 +136,14 @@ export function DatePicker({ value, min, onChange, ariaLabel }: Props) {
         </div>
       )}
       </div>
+      <input
+        className="input date-picker__native"
+        type="date"
+        aria-label={ariaLabel}
+        min={min}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
     </div>
   )
 }
