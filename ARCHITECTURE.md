@@ -34,7 +34,11 @@ Enforced by `tests/test_architecture.py`. Also enforced there: no importing `_pr
 |---|---|
 | Add a priority level | `rules.py`, then `python backend/scripts/export_vocab.py`, add a label in `labels.ts`, add a migration. The build and tests list anything missed. |
 | Add a status or action | `rules.py` (table + transitions), label in `labels.ts`, migration for the state constraint. `test_state_rules.py` covers it automatically. |
+| Project grouping | `models/project.py`, `models/work.py`, `scope.py`, project service/routes, migration, web project page and task form |
 | New task field | `models/work.py`, `schemas.py`, `services/tasks.py`, `views.py`, migration, web `types.ts` and form |
+| Task outcomes and completion mode | `models/work.py`, `rules.py`, schemas/services/views, migration, task form and occurrence UI |
+| Expected deliverables | `models/deliverables.py`, task deliverable service, occurrence snapshot service, migration, task form and occurrence view |
+| Deliverable submissions | `models/deliverables.py`, submission service, occurrence transition and views, migration, submission component |
 | Change a limit or lifetime | `policy.py`, re-export vocab |
 | Another file store | `storage.py` only. Routes and services use `get_storage()`. One S3 class covers Supabase, R2 and AWS |
 | Monthly repeat | `rules.py` (Recurrence), `services/recurrence.py`, migration, `labels.ts` |

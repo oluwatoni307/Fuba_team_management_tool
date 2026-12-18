@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from app import policy  # noqa: E402
-from app.rules import Priority, Recurrence, Status  # noqa: E402
+from app.rules import CompletionMode, DeliverableContentType, Priority, Recurrence, Status  # noqa: E402
 
 TARGET = ROOT.parent / "frontend" / "src" / "vocab.generated.ts"
 
@@ -27,6 +27,11 @@ def _words(name: str, vocabulary: type) -> str:
 def render() -> str:
     limits = {
         "taskName": policy.TASK_NAME_MAX,
+        "projectName": policy.PROJECT_NAME_MAX,
+        "completionCriteria": policy.COMPLETION_CRITERIA_MAX,
+        "measurementUnit": policy.MEASUREMENT_UNIT_MAX,
+        "deliverableTitle": policy.DELIVERABLE_TITLE_MAX,
+        "deliverableUrl": policy.DELIVERABLE_URL_MAX,
         "description": policy.DESCRIPTION_MAX,
         "comment": policy.COMMENT_MAX,
         "rejectNote": policy.REJECT_NOTE_MAX,
@@ -40,6 +45,8 @@ def render() -> str:
         _words("PRIORITIES", Priority).rstrip(),
         _words("RECURRENCES", Recurrence).rstrip(),
         _words("STATUSES", Status).rstrip(),
+        _words("COMPLETION_MODES", CompletionMode).rstrip(),
+        _words("DELIVERABLE_CONTENT_TYPES", DeliverableContentType).rstrip(),
         "export const LIMITS = {",
         *[f"  {k}: {v}," for k, v in limits.items()],
         "} as const",

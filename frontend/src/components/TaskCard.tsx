@@ -22,6 +22,7 @@ export function TaskCard({ card }: { card: Card }) {
       <div className="stack-sm" style={{ gap: 'var(--space-1)' }}>
         <div className="card__name ellipsis">{card.name}</div>
         <div className="muted ellipsis">{card.description || 'No description'}</div>
+        {card.project && <div className="small">{card.project.name}</div>}
       </div>
       <div className="card__meta">
         <RepeatIcon />

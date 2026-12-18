@@ -7,7 +7,17 @@ from conftest import task_body
 from sqlalchemy.exc import IntegrityError
 
 from app.models import Occurrence
-from app.rules import DISPLAY, TRANSITIONS, VALID_STATES, Action, Approval, Work, allowed
+from app.rules import (
+    DISPLAY,
+    TRANSITIONS,
+    VALID_STATES,
+    Action,
+    Approval,
+    CompletionMode,
+    Work,
+    allowed,
+    require,
+)
 
 
 def test_the_rule_table_is_consistent():
@@ -15,6 +25,16 @@ def test_the_rule_table_is_consistent():
     for t in TRANSITIONS.values():
         assert t.sources <= VALID_STATES and t.target in VALID_STATES
     assert set(DISPLAY) == VALID_STATES
+
+
+def test_confirmation_only_completion_is_final_and_not_reviewable():
+    pending = (Work.PENDING, Approval.NOT_APPLICABLE)
+    completed = (Work.COMPLETED, Approval.NOT_APPLICABLE)
+    transition = require(Action.COMPLETE, pending, False, CompletionMode.CONFIRMATION_ONLY)
+    assert transition.target == completed
+    assert allowed(Action.COMPLETE, pending, False, CompletionMode.CONFIRMATION_ONLY)
+    assert not allowed(Action.APPROVE, completed, True, CompletionMode.CONFIRMATION_ONLY)
+    assert not allowed(Action.COMPLETE, completed, False, CompletionMode.CONFIRMATION_ONLY)
 
 
 CASES = list(itertools.product(Action, sorted(VALID_STATES), [True, False]))
@@ -45,6 +65,6 @@ def test_database_refuses_an_illegal_state(team, db):
     ada = team["clients"]["ada"]
     t = ada.post("/api/tasks", json=task_body(team["ids"])).json()
     occ = db.get(Occurrence, t["current_occurrence_id"])
-    occ.work_status, occ.approval_status = "completed", "not_applicable"
+    occ.work_status, occ.approval_status = "completed", "rejected"
     with pytest.raises(IntegrityError):
         db.commit()

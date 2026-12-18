@@ -5,6 +5,7 @@ import { DashboardPage } from './pages/DashboardPage'
 import { InvitePage } from './pages/InvitePage'
 import { LoginPage } from './pages/LoginPage'
 import { ProfilePage } from './pages/ProfilePage'
+import { ProjectsPage } from './pages/ProjectsPage'
 import { TaskFormPage } from './pages/TaskFormPage'
 import { TaskPage } from './pages/TaskPage'
 
@@ -23,6 +24,7 @@ export function App() {
         <Route path="/tasks/:id" element={<TaskPage />} />
         <Route path="/tasks/:id/edit" element={<TaskFormPage />} />
         <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/projects" element={<ProjectsPage />} />
         <Route path="*" element={<main className="page"><h1>Page not found</h1></main>} />
       </Route>
     </Routes>

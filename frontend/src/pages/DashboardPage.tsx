@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../api'
 import { useAuth } from '../auth'
 import { PriorityMark, StatusPill } from '../components/Marks'
@@ -8,7 +8,7 @@ import { EmptyBox, ErrorBox, Loading } from '../components/States'
 import { TaskCard } from '../components/TaskCard'
 import { initials, longDate, plural, shortDate } from '../lib/format'
 import { useLoad } from '../lib/useLoad'
-import type { Card, User } from '../types'
+import type { Card, Project, User } from '../types'
 
 type ViewMode = 'cards' | 'table'
 const VIEW_KEY = 'tt:view'
@@ -22,7 +22,7 @@ function loadView(): ViewMode {
 }
 
 const STATUSES = [['', 'All statuses'], ['pending', 'Pending'], ['awaiting', 'Awaiting approval'],
-  ['approved', 'Approved'], ['rejected', 'Rejected'], ['upcoming', 'Upcoming']]
+  ['approved', 'Approved'], ['rejected', 'Rejected'], ['completed', 'Completed'], ['upcoming', 'Upcoming']]
 
 function TaskTable({ cards }: { cards: Card[] }) {
   return (
@@ -43,6 +43,7 @@ function TaskTable({ cards }: { cards: Card[] }) {
               <tr key={c.id}>
                 <td>
                   <Link to={`/tasks/${c.id}`} className="task-table__title">{c.name}</Link>
+                  {c.project && <div className="muted small">{c.project.name}</div>}
                   {(c.priority === 'high' || meta) && (
                     <div className="task-table__sub">
                       {c.priority === 'high' && <PriorityMark priority={c.priority} />}
@@ -70,24 +71,28 @@ function TaskTable({ cards }: { cards: Card[] }) {
 
 export function DashboardPage() {
   const { me } = useAuth()
+  const [params] = useSearchParams()
   const [view, setView] = useState<ViewMode>(loadView)
   const [q, setQ] = useState('')
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('')
   const [who, setWho] = useState('')
+  const [projectId, setProjectId] = useState(params.get('project_id') ?? '')
   useEffect(() => { const t = setTimeout(() => setSearch(q), 250); return () => clearTimeout(t) }, [q])
   const pickView = (m: ViewMode) => { setView(m); try { localStorage.setItem(VIEW_KEY, m) } catch { /* ignore */ } }
 
   const members = useLoad(() => api.get<User[]>('/members'), [])
+  const projects = useLoad(() => api.get<Project[]>('/projects'), [])
   const cards = useLoad(() => {
     const p = new URLSearchParams()
     if (search) p.set('q', search)
     if (status) p.set('status', status)
     if (who) p.set('responsible_id', who)
+    if (projectId) p.set('project_id', projectId)
     return api.get<Card[]>(`/tasks?${p}`)
-  }, [search, status, who])
+  }, [search, status, who, projectId])
 
-  const filtered = Boolean(search || status || who)
+  const filtered = Boolean(search || status || who || projectId)
   const waiting = (cards.data ?? []).filter((c) => c.status === 'awaiting' && c.creator_id === me?.id).length
   const sub = [me ? longDate(me.today) : '', !filtered && waiting ? `${waiting} waiting for your approval` : ''].filter(Boolean).join(' · ')
 
@@ -117,6 +122,9 @@ export function DashboardPage() {
           options={[{ value: '', label: 'Anyone responsible' }, ...(members.data ?? []).map((m) => ({ value: m.id, label: m.name }))]}
           onChange={setWho}
         />
+        <Select ariaLabel="Filter by project" value={projectId}
+          options={[{ value: '', label: 'All projects' }, ...(projects.data ?? []).map((p) => ({ value: p.id, label: p.name }))]}
+          onChange={setProjectId} />
       </div>
       {cards.error && <ErrorBox message="Tasks didn’t load. Check your connection and try again." onRetry={cards.reload} />}
       {!cards.error && !cards.data && <Loading />}

@@ -6,3 +6,9 @@
 .days .toggle { padding: 0; }
 .summary { padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); background: var(--color-bg); color: var(--color-text-2); }
 .actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: var(--space-3); }
+.additional { display: flex; flex-direction: column; gap: var(--space-4); }
+.additional summary { color: var(--color-action); cursor: pointer; font-weight: var(--weight-semi); }
+.deliverable-edit { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); border: var(--border-width) solid var(--color-line); border-radius: var(--radius-lg); }
+.deliverable-submit { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); border: var(--border-width) solid var(--color-line); border-radius: var(--radius-lg); }
+.deliverable-submissions { display: flex; flex-direction: column; gap: var(--space-3); }
+.submission-text { white-space: pre-wrap; }

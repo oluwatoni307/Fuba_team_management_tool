@@ -8,6 +8,7 @@ export function Header() {
     <header className="topbar">
       <Link to="/" className="brand">Team Tasks</Link>
       <div className="row">
+        <Link to="/projects" className="btn">Projects</Link>
         <Link to="/tasks/new" className="btn btn--primary">+ New task</Link>
         {me && (
           <Link to="/profile" className="avatar avatar--lg" aria-label={`Your profile: ${me.name}`}>

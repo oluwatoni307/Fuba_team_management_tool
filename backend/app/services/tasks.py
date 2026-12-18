@@ -2,17 +2,18 @@
 
 from datetime import date
 
-from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from .. import scope
 from ..deps import Ctx
 from ..errors import AppError
-from ..models import Artifact, Comment, Occurrence, OccurrenceEvent, Task, TaskParticipant
-from ..rules import NEW_STATE, Recurrence, state_of
+from ..models import Task, TaskParticipant
+from ..rules import Recurrence
 from ..schemas import TaskIn
 from .occurrences import ensure_occurrences
 from .recurrence import validate_schedule
+from .task_deliverables import create_definitions
+from .task_scheduling import move_one_time, remove_obsolete_future_occurrences
 
 
 def _set_participants(task: Task, ids: set) -> None:
@@ -26,15 +27,22 @@ def create_task(db: Session, ctx: Ctx, data: TaskIn, today: date) -> Task:
     if data.start_date < today:
         raise AppError(422, "The start date can't be in the past")
     validate_schedule(data.recurrence_type, data.start_date, data.end_date, data.weekdays)
+    if data.project_id is not None:
+        scope.team_project(db, ctx.team.id, data.project_id)
     scope.require_members(db, ctx.team.id, set(data.participant_ids) | {data.responsible_id})
     task = Task(
         team_id=ctx.team.id, creator_id=ctx.user.id, name=data.name.strip(),
         description=data.description.strip(), priority=data.priority.value,
         responsible_id=data.responsible_id, recurrence_type=data.recurrence_type.value,
-        start_date=data.start_date, end_date=data.end_date,
+        start_date=data.start_date, end_date=data.end_date, project_id=data.project_id,
+        completion_criteria=data.completion_criteria.strip() if data.completion_criteria else None,
+        completion_mode=data.completion_mode.value, baseline=data.baseline, target=data.target,
+        measurement_unit=data.measurement_unit.strip() if data.measurement_unit else None,
         weekdays=sorted(set(data.weekdays)),
     )
     db.add(task)
+    db.flush()
+    db.add_all(create_definitions(task.id, data.deliverables))
     db.flush()
     _set_participants(task, set(data.participant_ids))
     ensure_occurrences(db, task, today)
@@ -42,53 +50,12 @@ def create_task(db: Session, ctx: Ctx, data: TaskIn, today: date) -> Task:
     return scope.team_task(db, ctx.team.id, task.id)
 
 
-def _move_one_time(db: Session, task: Task, new_start: date) -> None:
-    """A one-time task's date may move only while its work is untouched."""
-    occ = db.scalar(select(Occurrence).where(Occurrence.task_id == task.id))
-    if not occ:
-        return
-    touched = any(
-        db.scalar(select(func.count()).where(col == occ.id))
-        for col in (OccurrenceEvent.occurrence_id, Artifact.occurrence_id, Comment.occurrence_id)
-    )
-    if state_of(occ.work_status, occ.approval_status) != NEW_STATE or touched:
-        raise AppError(409, "The date can't change once work has started")
-    occ.scheduled_date = new_start
-
-
-def _occurrence_touched(db: Session, occ: Occurrence) -> bool:
-    return any(
-        db.scalar(select(func.count()).where(col == occ.id))
-        for col in (OccurrenceEvent.occurrence_id, Artifact.occurrence_id, Comment.occurrence_id)
-    )
-
-
-def _remove_obsolete_future_occurrences(db: Session, task: Task, today: date) -> None:
-    """Drop untouched future occurrences that no longer match the edited schedule."""
-    occurrences = db.scalars(
-        select(Occurrence)
-        .where(Occurrence.task_id == task.id, Occurrence.scheduled_date >= today)
-        .order_by(Occurrence.scheduled_date)
-    )
-    obsolete = []
-    for occ in occurrences:
-        scheduled = occ.scheduled_date
-        if task.recurrence_type == Recurrence.ONE_TIME.value:
-            keep = scheduled == task.start_date
-        elif scheduled < task.start_date or (task.end_date and scheduled > task.end_date):
-            keep = False
-        else:
-            keep = scheduled.weekday() in task.weekdays
-        if not keep and not _occurrence_touched(db, occ):
-            obsolete.append(occ.id)
-    if obsolete:
-        db.execute(delete(Occurrence).where(Occurrence.id.in_(obsolete)))
-
-
 def update_task(db: Session, ctx: Ctx, task_id, data: TaskIn, today: date) -> Task:
     task = scope.team_task(db, ctx.team.id, task_id)
     if task.creator_id != ctx.user.id:
         raise AppError(403, "Only the task creator can edit this task")
+    if "deliverables" in data.model_fields_set:
+        raise AppError(422, "Edit deliverables using the task deliverables endpoint")
     weekdays = sorted(set(data.weekdays))
     old = (task.recurrence_type, task.start_date, task.end_date, list(task.weekdays))
     start = data.start_date
@@ -101,15 +68,40 @@ def update_task(db: Session, ctx: Ctx, task_id, data: TaskIn, today: date) -> Ta
             raise AppError(422, "The date can't be in the past")
         start = max(start, today)
     validate_schedule(data.recurrence_type, start, data.end_date, weekdays)
+    project_id = (
+        data.project_id if "project_id" in data.model_fields_set else task.project_id
+    )
+    completion_criteria = task.completion_criteria
+    if "completion_criteria" in data.model_fields_set:
+        completion_criteria = (
+            data.completion_criteria.strip() or None
+            if data.completion_criteria is not None else None
+        )
+    completion_mode = (
+        data.completion_mode.value if "completion_mode" in data.model_fields_set
+        else task.completion_mode
+    )
+    baseline = data.baseline if "baseline" in data.model_fields_set else task.baseline
+    target = data.target if "target" in data.model_fields_set else task.target
+    measurement_unit = task.measurement_unit
+    if "measurement_unit" in data.model_fields_set:
+        measurement_unit = data.measurement_unit.strip() or None if data.measurement_unit else None
+    if project_id is not None:
+        scope.team_project(db, ctx.team.id, project_id)
     scope.require_members(db, ctx.team.id, set(data.participant_ids) | {data.responsible_id})
     if (changed and task.recurrence_type == Recurrence.ONE_TIME
             and data.recurrence_type == Recurrence.ONE_TIME and start != task.start_date):
-        _move_one_time(db, task, start)
+        move_one_time(db, task, start)
     task.name, task.description = data.name.strip(), data.description.strip()
     task.priority, task.responsible_id = data.priority.value, data.responsible_id
+    task.project_id = project_id
+    task.completion_criteria = completion_criteria
+    task.completion_mode = completion_mode
+    task.baseline, task.target = baseline, target
+    task.measurement_unit = measurement_unit
     task.recurrence_type, task.start_date = data.recurrence_type.value, start
     task.end_date, task.weekdays = data.end_date, weekdays
-    _remove_obsolete_future_occurrences(db, task, today)
+    remove_obsolete_future_occurrences(db, task, today)
     _set_participants(task, set(data.participant_ids))
     db.flush()
     ensure_occurrences(db, task, today)

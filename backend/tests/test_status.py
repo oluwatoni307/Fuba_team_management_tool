@@ -7,7 +7,7 @@ def occ(team):
     """An occurrence of a task Ada created, plus the clients."""
     c = team["clients"]
     t = c["ada"].post("/api/tasks", json=task_body(team["ids"])).json()
-    return {"id": t["current_occurrence_id"], "c": c}
+    return {"id": t["current_occurrence_id"], "task_id": t["id"], "ids": team["ids"], "c": c}
 
 
 def post(client, occ_id, action, **body):
@@ -25,6 +25,34 @@ def test_any_member_can_complete(occ):
     o = r.json()
     assert (o["work_status"], o["approval_status"]) == ("completed", "awaiting")
     assert o["completed_by"]["name"] == "Zainab" and o["completed_at"]
+
+
+def test_confirmation_only_completes_without_review(occ):
+    ada, tunde = occ["c"]["ada"], occ["c"]["tunde"]
+    body = task_body(occ["ids"], completion_mode="confirmation_only")
+    assert ada.put(f"/api/tasks/{occ['task_id']}", json=body).status_code == 200
+    response = post(tunde, occ["id"], "complete")
+    assert response.status_code == 200
+    result = response.json()
+    assert (result["work_status"], result["approval_status"], result["status"]) == (
+        "completed", "not_applicable", "completed",
+    )
+    assert result["completion_mode"] == "confirmation_only"
+    assert result["can_review"] is False
+    assert post(ada, occ["id"], "approve").status_code == 409
+    assert post(tunde, occ["id"], "complete").status_code == 409
+
+
+def test_rejected_work_can_be_resubmitted_as_confirmation_only(occ):
+    ada, tunde = occ["c"]["ada"], occ["c"]["tunde"]
+    assert post(tunde, occ["id"], "complete").status_code == 200
+    assert post(ada, occ["id"], "reject", note="Please revise").status_code == 200
+    body = task_body(occ["ids"], completion_mode="confirmation_only")
+    assert ada.put(f"/api/tasks/{occ['task_id']}", json=body).status_code == 200
+    result = post(tunde, occ["id"], "complete").json()
+    assert (result["work_status"], result["approval_status"], result["status"]) == (
+        "completed", "not_applicable", "completed",
+    )
 
 
 def test_complete_twice_is_a_conflict(occ):

@@ -53,14 +53,41 @@ export function TaskPage() {
       <div className="task-head">
         <h1>{t.name}</h1>
         {t.description && <p className="muted" style={{ whiteSpace: 'pre-wrap' }}>{t.description}</p>}
+        {t.completion_criteria && (
+          <div className="task-criteria">
+            <h2>Completion criteria</h2>
+            <p>{t.completion_criteria}</p>
+          </div>
+        )}
         <div className="facts">
           <PriorityMark priority={t.priority} />
+          {t.project && <span>Project: {t.project.name}</span>}
+          <span>{t.completion_mode === 'review_required' ? 'Creator review required' : 'No creator review required'}</span>
+          {(t.baseline !== null || t.target !== null) && (
+            <span>
+              Measurement: {t.baseline ?? '—'} → {t.target ?? '—'}{t.measurement_unit ? ` ${t.measurement_unit}` : ''}
+            </span>
+          )}
           <span className="row" style={{ gap: 'var(--space-1)' }}><RepeatIcon />{scheduleText(t)}</span>
           <span>Responsible: {t.responsible.name}</span>
           {t.participants.length > 0 && <span>With: {t.participants.map((p) => p.name).join(', ')}</span>}
           <span>Created by: {t.creator.name}{t.creator.id === me?.id ? ' (you)' : ''}</span>
         </div>
       </div>
+      {t.deliverables.length > 0 && (
+        <section className="task-deliverables" aria-labelledby="task-deliverables-heading">
+          <h2 id="task-deliverables-heading">Expected deliverables</h2>
+          <ul>
+            {t.deliverables.map((item) => (
+              <li key={item.id}>
+                <strong>{item.title}</strong>
+                <span className="muted"> · {item.content_type.toUpperCase()} · {item.is_required ? 'Required' : 'Optional'}</span>
+                {item.description && <p className="muted">{item.description}</p>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <div className="task-body">
         {occ.error && <ErrorBox message={occ.error} onRetry={occ.reload} />}
         {!occ.error && occId && !occ.data && <div className="current"><Loading rows={4} /></div>}

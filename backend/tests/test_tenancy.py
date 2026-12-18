@@ -23,9 +23,14 @@ PUBLIC = {
 OWN_SCOPE = {
     ("GET", "/api/me"), ("PATCH", "/api/me"), ("GET", "/api/members"),
     ("GET", "/api/tasks"), ("POST", "/api/tasks"), ("POST", "/api/invites"),
+    ("GET", "/api/projects"), ("POST", "/api/projects"),
 }
 BODIES = {
     ("PUT", "/api/tasks/{task_id}"): lambda ids: task_body(ids),
+    ("PUT", "/api/tasks/{task_id}/deliverables"): lambda ids: [],
+    ("PUT", "/api/occurrences/{occ_id}/deliverables/{deliverable_id}"): lambda ids: {"text_content": "x"},
+    ("POST", "/api/projects"): lambda ids: {"name": "Project"},
+    ("PUT", "/api/projects/{project_id}"): lambda ids: {"name": "Changed"},
     ("POST", "/api/occurrences/{occ_id}/reject"): lambda ids: {"note": "x"},
     ("POST", "/api/occurrences/{occ_id}/comments"): lambda ids: {"content": "x"},
     ("POST", "/api/occurrences/{occ_id}/artifacts/upload-url"): lambda ids: {"file_name": "a", "size": 1},
@@ -49,7 +54,13 @@ def _fill(path, real):
 @pytest.fixture
 def world(team, db):
     ada = team["clients"]["ada"]
-    t = ada.post("/api/tasks", json=task_body(team["ids"])).json()
+    t = ada.post(
+        "/api/tasks",
+        json=task_body(team["ids"], deliverables=[
+            {"title": "Notes", "content_type": "text", "is_required": True},
+        ]),
+    ).json()
+    project = ada.post("/api/projects", json={"name": "Team project"}).json()
     occ = t["current_occurrence_id"]
     key = ada.post(f"/api/occurrences/{occ}/artifacts/upload-url", json={"file_name": "a", "size": 1}).json()
     ada.put(key["url"], content=b"x")
@@ -58,7 +69,12 @@ def world(team, db):
     bootstrap_team(db, "Other", "Africa/Lagos", "Eve", "eve@y.com", PW)
     eve = make_client()
     eve.post("/api/auth/login", json={"email": "eve@y.com", "password": PW})
-    return {"ids": team["ids"], "eve": eve, "real": {"task_id": t["id"], "occ_id": occ, "artifact_id": art["id"]}}
+    return {
+        "ids": team["ids"], "eve": eve,
+        "real": {"task_id": t["id"], "occ_id": occ, "artifact_id": art["id"],
+                 "project_id": project["id"],
+                 "deliverable_id": t["deliverables"][0]["id"]},
+    }
 
 
 def test_the_route_list_is_not_empty():

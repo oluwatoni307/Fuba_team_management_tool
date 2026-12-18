@@ -9,8 +9,14 @@ export const STATUS_LABEL: Record<Status, { symbol: string; word: string }> = {
   awaiting: { symbol: '◷', word: 'Awaiting approval' },
   approved: { symbol: '✓', word: 'Approved' },
   rejected: { symbol: '↺', word: 'Rejected' },
+  completed: { symbol: '✓', word: 'Completed' },
   upcoming: { symbol: '◌', word: 'Upcoming' },
 }
+
+export const COMPLETION_MODE_LABEL = {
+  review_required: 'Submit for creator review',
+  confirmation_only: 'Complete without review',
+} as const
 
 export const PRIORITY_LABEL: Record<Priority, { symbol: string; word: string }> = {
   low: { symbol: '▮▯▯', word: 'Low' },

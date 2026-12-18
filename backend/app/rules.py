@@ -22,6 +22,17 @@ class Recurrence(StrEnum):
     PERIOD = "period"
 
 
+class CompletionMode(StrEnum):
+    REVIEW_REQUIRED = "review_required"
+    CONFIRMATION_ONLY = "confirmation_only"
+
+
+class DeliverableContentType(StrEnum):
+    TEXT = "text"
+    URL = "url"
+    FILE = "file"
+
+
 class Work(StrEnum):
     PENDING = "pending"
     COMPLETED = "completed"
@@ -47,6 +58,7 @@ class Status(StrEnum):
     AWAITING = "awaiting"
     APPROVED = "approved"
     REJECTED = "rejected"
+    COMPLETED = "completed"
     UPCOMING = "upcoming"  # a task whose first day has not come yet
 
 
@@ -64,6 +76,7 @@ DISPLAY: dict[State, Status] = {
     (Work.PENDING, Approval.NOT_APPLICABLE): Status.PENDING,
     (Work.COMPLETED, Approval.AWAITING): Status.AWAITING,
     (Work.COMPLETED, Approval.APPROVED): Status.APPROVED,
+    (Work.COMPLETED, Approval.NOT_APPLICABLE): Status.COMPLETED,
     (Work.PENDING, Approval.REJECTED): Status.REJECTED,
 }
 VALID_STATES = frozenset(DISPLAY)
@@ -79,6 +92,7 @@ class Transition:
 
 
 _AWAITING: State = (Work.COMPLETED, Approval.AWAITING)
+_CONFIRMED: State = (Work.COMPLETED, Approval.NOT_APPLICABLE)
 
 TRANSITIONS: dict[Action, Transition] = {
     Action.COMPLETE: Transition(
@@ -104,14 +118,31 @@ def display_status(work: str, approval: str) -> Status:
     return DISPLAY[state_of(work, approval)]
 
 
-def allowed(action: Action, state: State, is_creator: bool) -> bool:
+def _transition(action: Action, completion_mode: CompletionMode) -> Transition:
     t = TRANSITIONS[action]
+    if action is Action.COMPLETE and completion_mode is CompletionMode.CONFIRMATION_ONLY:
+        return Transition(t.creator_only, t.sources, _CONFIRMED, t.event)
+    return t
+
+
+def allowed(
+    action: Action,
+    state: State,
+    is_creator: bool,
+    completion_mode: CompletionMode = CompletionMode.REVIEW_REQUIRED,
+) -> bool:
+    t = _transition(action, completion_mode)
     return state in t.sources and (is_creator or not t.creator_only)
 
 
-def require(action: Action, state: State, is_creator: bool) -> Transition:
+def require(
+    action: Action,
+    state: State,
+    is_creator: bool,
+    completion_mode: CompletionMode = CompletionMode.REVIEW_REQUIRED,
+) -> Transition:
     """Return the transition or raise: 403 for the wrong person, 409 for the wrong state."""
-    t = TRANSITIONS[action]
+    t = _transition(action, completion_mode)
     if t.creator_only and not is_creator:
         raise AppError(403, "Only the task creator can approve or reject")
     if state not in t.sources:

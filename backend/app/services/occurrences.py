@@ -13,7 +13,9 @@ from .. import scope
 from ..deps import Ctx
 from ..errors import AppError
 from ..models import Comment, Occurrence, OccurrenceEvent, Task, Team
-from ..rules import TRANSITIONS, Action, require, state_of
+from ..rules import TRANSITIONS, Action, CompletionMode, require, state_of
+from .deliverable_snapshots import snapshot_deliverables
+from .deliverable_submissions import required_missing
 from .recurrence import due_dates
 
 log = logging.getLogger("tasks")
@@ -36,9 +38,11 @@ def ensure_occurrences(db: Session, task: Task, today: date) -> int:
         insert(Occurrence)
         .values([{"task_id": task.id, "scheduled_date": d} for d in dates])
         .on_conflict_do_nothing(index_elements=["task_id", "scheduled_date"])
-        .returning(Occurrence.id)
+        .returning(Occurrence.id, Occurrence.task_id)
     )
-    return len(db.execute(stmt).all())
+    created = db.execute(stmt).all()
+    snapshot_deliverables(db, [(row.id, row.task_id) for row in created])
+    return len(created)
 
 
 def run_scheduler(
@@ -69,9 +73,11 @@ def run_scheduler(
             insert(Occurrence)
             .values(values)
             .on_conflict_do_nothing(index_elements=["task_id", "scheduled_date"])
-            .returning(Occurrence.id)
+            .returning(Occurrence.id, Occurrence.task_id)
         )
-        n = len(db.execute(ins).all())
+        inserted = db.execute(ins).all()
+        snapshot_deliverables(db, [(row.id, row.task_id) for row in inserted])
+        n = len(inserted)
         if n:
             created += n
             db.commit()
@@ -84,7 +90,12 @@ def transition(
     """Apply one status change. The row is locked, so two people can't both win."""
     occ, task = scope.team_occurrence(db, ctx.team.id, occurrence_id, lock=True)
     t = require(action, state_of(occ.work_status, occ.approval_status),
-                task.creator_id == ctx.user.id)
+                task.creator_id == ctx.user.id, CompletionMode(task.completion_mode))
+    if action is Action.COMPLETE:
+        missing = required_missing(db, occ.id)
+        if missing:
+            titles = ", ".join(item.title for item in missing)
+            raise AppError(422, f"Submit all required deliverables before completing: {titles}")
     note = note.strip()
     if action is Action.REJECT and not note:
         raise AppError(422, "Please say what needs to change")

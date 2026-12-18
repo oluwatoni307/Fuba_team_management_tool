@@ -9,8 +9,8 @@ from ..db import get_db
 from ..deps import Ctx, current_ctx
 from ..policy import HISTORY_PAGE, HISTORY_PAGE_MAX
 from ..rules import Action
-from ..schemas import CommentIn, RejectIn, TaskIn
-from ..services import comments, occurrences, tasks, views
+from ..schemas import CommentIn, DeliverableSubmissionIn, RejectIn, TaskDeliverableIn, TaskIn
+from ..services import comments, deliverable_submissions, occurrences, task_deliverables, task_lists, tasks, views
 from ..services.occurrences import team_today
 
 router = APIRouter(prefix="/api", tags=["tasks"])
@@ -18,10 +18,11 @@ router = APIRouter(prefix="/api", tags=["tasks"])
 
 @router.get("/tasks")
 def list_tasks(q: str = "", status: str = "", responsible_id: uuid.UUID | None = None,
+               project_id: uuid.UUID | None = None,
                ctx: Ctx = Depends(current_ctx), db: Session = Depends(get_db)):
     if get_settings().lazy_schedule:  # no background loop here (serverless): catch up on open
         occurrences.run_scheduler(db, team=ctx.team)
-    return views.list_cards(db, ctx, team_today(ctx.team), q, status, responsible_id)
+    return task_lists.list_cards(db, ctx, team_today(ctx.team), q, status, responsible_id, project_id)
 
 
 @router.post("/tasks", status_code=201)
@@ -45,6 +46,17 @@ def update_task(task_id: uuid.UUID, body: TaskIn, ctx: Ctx = Depends(current_ctx
     return views.task_detail(db, ctx, task_id, today)
 
 
+@router.put("/tasks/{task_id}/deliverables")
+def replace_task_deliverables(
+    task_id: uuid.UUID,
+    body: list[TaskDeliverableIn],
+    ctx: Ctx = Depends(current_ctx),
+    db: Session = Depends(get_db),
+):
+    task_deliverables.replace_definitions(db, ctx, task_id, body)
+    return views.task_detail(db, ctx, task_id, team_today(ctx.team))
+
+
 @router.get("/tasks/{task_id}/occurrences")
 def task_history(task_id: uuid.UUID, before: date | None = None, limit: int = HISTORY_PAGE,
                  ctx: Ctx = Depends(current_ctx), db: Session = Depends(get_db)):
@@ -55,6 +67,18 @@ def task_history(task_id: uuid.UUID, before: date | None = None, limit: int = HI
 @router.get("/occurrences/{occ_id}")
 def get_occurrence(occ_id: uuid.UUID, ctx: Ctx = Depends(current_ctx),
                    db: Session = Depends(get_db)):
+    return views.occurrence_detail(db, ctx, occ_id)
+
+
+@router.put("/occurrences/{occ_id}/deliverables/{deliverable_id}")
+def submit_deliverable(
+    occ_id: uuid.UUID,
+    deliverable_id: uuid.UUID,
+    body: DeliverableSubmissionIn,
+    ctx: Ctx = Depends(current_ctx),
+    db: Session = Depends(get_db),
+):
+    deliverable_submissions.save_submission(db, ctx, occ_id, deliverable_id, body)
     return views.occurrence_detail(db, ctx, occ_id)
 
 

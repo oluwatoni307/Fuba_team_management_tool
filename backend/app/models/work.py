@@ -1,5 +1,6 @@
 import uuid
 from datetime import date, datetime
+from decimal import Decimal
 
 from sqlalchemy import (
     BigInteger,
@@ -7,6 +8,8 @@ from sqlalchemy import (
     Date,
     DateTime,
     ForeignKey,
+    ForeignKeyConstraint,
+    Numeric,
     SmallInteger,
     String,
     Text,
@@ -16,8 +19,8 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from ..policy import FILE_NAME_MAX, TASK_NAME_MAX
-from ..rules import VALID_STATES, EventType, Priority, Recurrence
+from ..policy import FILE_NAME_MAX, MEASUREMENT_UNIT_MAX, TASK_NAME_MAX
+from ..rules import VALID_STATES, CompletionMode, EventType, Priority, Recurrence
 from .base import Base, IdMixin, check_in
 from .people import User
 
@@ -27,8 +30,23 @@ class Task(IdMixin, Base):
     __table_args__ = (
         CheckConstraint(check_in("priority", Priority), name="priority"),
         CheckConstraint(check_in("recurrence_type", Recurrence), name="recurrence_type"),
+        CheckConstraint(check_in("completion_mode", CompletionMode), name="completion_mode"),
+        ForeignKeyConstraint(
+            ["team_id", "project_id"],
+            ["project.team_id", "project.id"],
+            ondelete="RESTRICT",
+        ),
     )
     team_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("team.id"), index=True)
+    project_id: Mapped[uuid.UUID | None] = mapped_column(index=True, nullable=True)
+    completion_criteria: Mapped[str | None] = mapped_column(Text, nullable=True)
+    completion_mode: Mapped[str] = mapped_column(
+        String(20), default=CompletionMode.REVIEW_REQUIRED.value,
+        server_default=CompletionMode.REVIEW_REQUIRED.value,
+    )
+    baseline: Mapped[Decimal | None] = mapped_column(Numeric(14, 2), nullable=True)
+    target: Mapped[Decimal | None] = mapped_column(Numeric(14, 2), nullable=True)
+    measurement_unit: Mapped[str | None] = mapped_column(String(MEASUREMENT_UNIT_MAX), nullable=True)
     name: Mapped[str] = mapped_column(String(TASK_NAME_MAX))
     description: Mapped[str] = mapped_column(Text, default="")
     priority: Mapped[str] = mapped_column(String(10))
@@ -100,6 +118,7 @@ class OccurrenceEvent(IdMixin, Base):
 
 class Artifact(IdMixin, Base):
     __tablename__ = "artifact"
+    __table_args__ = (UniqueConstraint("occurrence_id", "id"),)
     occurrence_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("occurrence.id"), index=True
     )

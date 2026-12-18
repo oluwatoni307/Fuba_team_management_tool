@@ -1,6 +1,6 @@
 # Team Tasks
 
-A small task app for one team: tasks, repeating work, files, comments, and approval.
+A small team workspace for tasks, optional project groupings, repeating work, files, comments, and approval.
 Built from `team-tasks-build-brief.md`. Backend: FastAPI + PostgreSQL. Web app: React + TypeScript.
 
 ## Run it (development)
@@ -60,6 +60,11 @@ After changing `rules.py` or `policy.py`, run `python backend/scripts/export_voc
 - A user belongs to one team in this release.
 - Schedule edits only reach today and later. An end date can't be in the past.
 - A one-time task's date can change only while its work is untouched.
+- New tasks require creator review by default; confirmation-only completion is optional.
+- Completion criteria and numeric measurements are optional; measurements use fixed precision.
+- Deliverable definitions are archived when removed; each new occurrence snapshots its active expectations.
+- Existing occurrences are not backfilled when deliverables are first defined.
+- Each required deliverable needs one current submission before completion; later submissions replace the current value.
 - Rejecting clears "completed by" and adds the feedback as a comment. The history keeps every step.
 - Uploaded files are always downloaded, never shown inline, except plain images and mp4/webm video.
 

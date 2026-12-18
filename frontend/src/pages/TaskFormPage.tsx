@@ -5,23 +5,14 @@ import { useAuth } from '../auth'
 import { DatePicker } from '../components/DatePicker'
 import { ErrorBox, Loading } from '../components/States'
 import { Select } from '../components/Select'
+import { TaskAdditionalFields } from '../components/TaskAdditionalFields'
 import { Weekdays } from '../components/Weekdays'
 import { daysText, shortDate } from '../lib/format'
 import { useLoad } from '../lib/useLoad'
 import { PRIORITY_OPTIONS, RECURRENCE_OPTIONS } from '../lib/labels'
-import type { Priority, Recurrence, TaskDetail, User } from '../types'
+import type { Project, TaskDetail, User } from '../types'
+import { fromTask, type TaskFormValues } from '../lib/taskForm'
 import { LIMITS } from '../vocab.generated'
-
-interface Form {
-  name: string; description: string; priority: Priority; responsible_id: string; participant_ids: string[]
-  recurrence_type: Recurrence; start_date: string; end_date: string; weekdays: number[]
-}
-
-function fromTask(t: TaskDetail): Form {
-  return { name: t.name, description: t.description, priority: t.priority, responsible_id: t.responsible.id,
-    participant_ids: t.participants.map((p) => p.id), recurrence_type: t.recurrence_type,
-    start_date: t.start_date, end_date: t.end_date ?? '', weekdays: t.weekdays }
-}
 
 export function TaskFormPage() {
   const { id } = useParams()
@@ -29,33 +20,53 @@ export function TaskFormPage() {
   const nav = useNavigate()
   const { me } = useAuth()
   const members = useLoad(() => api.get<User[]>('/members'), [])
+  const projects = useLoad(() => api.get<Project[]>('/projects'), [])
   const task = useLoad(() => (id ? api.get<TaskDetail>(`/tasks/${id}`) : Promise.resolve(null)), [id])
-  const [f, setF] = useState<Form | null>(null)
+  const [f, setF] = useState<TaskFormValues | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [savingDeliverables, setSavingDeliverables] = useState(false)
 
   useEffect(() => {
     if (!me || f) return
     if (!editing) setF({ name: '', description: '', priority: 'medium', responsible_id: me.id, participant_ids: [],
-      recurrence_type: 'one_time', start_date: me.today, end_date: '', weekdays: [0, 1, 2, 3, 4] })
+      recurrence_type: 'one_time', start_date: me.today, end_date: '', weekdays: [0, 1, 2, 3, 4],
+      project_id: '', completion_criteria: '', completion_mode: 'review_required',
+      baseline: '', target: '', measurement_unit: '', deliverables: [] })
     else if (task.data) setF(fromTask(task.data))
   }, [me, editing, task.data, f])
 
-  if (members.error || task.error) return <main className="page"><ErrorBox message={members.error ?? task.error ?? ''} /></main>
-  if (!f || !members.data || !me) return <main className="page page--narrow"><Loading rows={5} /></main>
+  if (members.error || task.error || projects.error) return <main className="page"><ErrorBox message={members.error ?? task.error ?? projects.error ?? ''} /></main>
+  if (!f || !members.data || !projects.data || !me) return <main className="page page--narrow"><Loading rows={5} /></main>
   if (task.data && !task.data.can_edit) {
     return <main className="page page--narrow"><div className="banner banner--info">Only the task creator can edit this task. <Link to={`/tasks/${task.data.id}`}>Back to the task</Link></div></main>
   }
 
-  const set = <K extends keyof Form>(k: K, v: Form[K]) => setF({ ...f, [k]: v })
+  const set = <K extends keyof TaskFormValues>(k: K, v: TaskFormValues[K]) => setF({ ...f, [k]: v })
   const recurring = f.recurrence_type !== 'one_time'
   const toggleUser = (uid: string) => set('participant_ids', f.participant_ids.includes(uid) ? f.participant_ids.filter((x) => x !== uid) : [...f.participant_ids, uid])
+  const saveDeliverables = async () => {
+    if (!editing || !id) return
+    setSavingDeliverables(true); setError(null)
+    try {
+      const saved = await api.put<TaskDetail>(`/tasks/${id}/deliverables`, f.deliverables)
+      set('deliverables', saved.deliverables)
+    } catch (err) { setError((err as Error).message) }
+    setSavingDeliverables(false)
+  }
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     if (f.recurrence_type === 'period' && !f.end_date) { setError('Please pick an end date'); return }
     setBusy(true); setError(null)
-    const body = { ...f, participant_ids: f.participant_ids.filter((p) => p !== f.responsible_id),
+    const { deliverables, ...taskFields } = f
+    const body = { ...taskFields, ...(!editing ? { deliverables } : {}),
+      participant_ids: f.participant_ids.filter((p) => p !== f.responsible_id),
+      project_id: f.project_id || null,
+      completion_criteria: f.completion_criteria || null,
+      baseline: f.baseline === '' ? null : f.baseline,
+      target: f.target === '' ? null : f.target,
+      measurement_unit: f.measurement_unit || null,
       end_date: f.recurrence_type === 'period' ? f.end_date || null : null, weekdays: recurring ? f.weekdays : [] }
     try {
       const saved = editing ? await api.put<TaskDetail>(`/tasks/${id}`, body) : await api.post<TaskDetail>('/tasks', body)
@@ -78,6 +89,9 @@ export function TaskFormPage() {
         <label className="field">Description
           <textarea className="input" rows={3} maxLength={LIMITS.description} value={f.description} onChange={(e) => set('description', e.target.value)} />
         </label>
+        <TaskAdditionalFields value={f} projects={projects.data} onChange={set}
+          onSaveDeliverables={editing ? saveDeliverables : undefined}
+          savingDeliverables={savingDeliverables} />
         <fieldset className="field"><legend>Priority</legend>
           <div className="seg">{PRIORITY_OPTIONS.map(([v, label]) => (
             <button key={v} type="button" className="toggle" aria-pressed={f.priority === v} onClick={() => set('priority', v)}>{label.symbol} {label.word}</button>))}
