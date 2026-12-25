@@ -72,11 +72,16 @@ def test_forged_and_expired_links_do_not_work(occ):
     assert make_client().put("/api/storage/not-a-token", content=b"x").status_code == 403
 
 
-def test_html_upload_is_never_shown_inline(occ):
-    _, r = upload(occ["c"]["ada"], occ["id"], b"<script>alert(1)</script>", "x.html", "text/html")
-    d = occ["c"]["ada"].get(f"/api/artifacts/{r.json()['id']}/download?inline=true",
-                            follow_redirects=False)
-    got = occ["c"]["ada"].get(d.headers["location"])
+def test_dangerous_uploads_are_refused_and_pdf_never_inline(occ):
+    ada = occ["c"]["ada"]
+    assert ada.post(f"/api/occurrences/{occ['id']}/artifacts/upload-url",
+                    json={"file_name": "x.html", "size": 10}).status_code == 422
+    assert ada.post(f"/api/occurrences/{occ['id']}/artifacts/upload-url",
+                    json={"file_name": "x.svg", "size": 10}).status_code == 422
+    _, r = upload(ada, occ["id"], b"%PDF-1.4\n", "doc.pdf", "application/pdf")
+    assert r.status_code == 201
+    d = ada.get(f"/api/artifacts/{r.json()['id']}/download?inline=true", follow_redirects=False)
+    got = ada.get(d.headers["location"])
     assert got.headers["content-disposition"].startswith("attachment")
     assert got.headers["x-content-type-options"] == "nosniff"
 

@@ -11,7 +11,7 @@ from .config import get_settings
 from .db import SessionLocal
 from .deps import require_xhr
 from .errors import AppError
-from .routes import auth, cron, files, projects, tasks
+from .routes import assets, auth, cron, files, projects, tasks
 from .security import COOKIE, read_session
 from .services.occurrences import run_scheduler
 
@@ -48,6 +48,7 @@ guard = [Depends(require_xhr)]
 app.include_router(auth.router, dependencies=guard)
 app.include_router(tasks.router, dependencies=guard)
 app.include_router(projects.router, dependencies=guard)
+app.include_router(assets.router, dependencies=guard)
 app.include_router(cron.router)  # guarded by CRON_SECRET, not by a login
 app.include_router(files.router)  # its own routes opt in to the guard; signed links carry their own proof
 

@@ -2,16 +2,25 @@
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; background: var(--color-bg); color: var(--color-text);
-  font-family: var(--font-body); font-size: var(--text-md); line-height: 1.45;
+  font-family: var(--font-body); font-size: var(--text-md); line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
-h1, h2, h3 { margin: 0; font-family: var(--font-heading); }
-h1 { font-size: var(--text-3xl); }
-h2 { font-size: var(--text-2xl); }
-h3 { font-size: var(--text-lg); }
+h1, h2, h3 { margin: 0; font-family: var(--font-heading); font-weight: var(--weight-semi); text-wrap: balance; }
+h1 { font-size: var(--text-3xl); line-height: 1.15; letter-spacing: -0.02em; }
+h2 { font-size: var(--text-2xl); line-height: 1.2; letter-spacing: -0.015em; }
+h3 { font-size: var(--text-lg); line-height: 1.3; }
 p { margin: 0; }
 a { color: var(--color-action); text-decoration: none; }
-a:hover { color: var(--color-action-dark); }
-:focus-visible { outline: var(--border-thick) solid var(--color-action); outline-offset: var(--border-thick); }
+a:hover { color: var(--color-action-dark); text-decoration: underline; }
+table, .tabular, .num { font-variant-numeric: tabular-nums; }
+
+/* Dual-layer focus halo: inner paper ring + outer indigo ring */
+:focus-visible {
+  outline: var(--focus-ring) solid var(--color-action);
+  outline-offset: var(--focus-offset);
+  box-shadow: var(--focus-halo);
+}
+
 .muted { color: var(--color-muted); }
 .small { font-size: var(--text-xs); }
 .stack { display: flex; flex-direction: column; gap: var(--space-4); }
@@ -19,107 +28,6 @@ a:hover { color: var(--color-action-dark); }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 .grow { flex: 1 1 0; min-width: 0; }
 .sr-only { position: absolute; width: var(--border-width); height: var(--border-width); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-
-/* Buttons and fields */
-.btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
-  min-height: var(--tap); padding: 0 var(--space-5); border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-pill); background: var(--color-surface); color: var(--color-text);
-  font: inherit; font-weight: var(--weight-semi); cursor: pointer;
-  transition: background-color var(--motion-standard) var(--motion-ease),
-    border-color var(--motion-standard) var(--motion-ease),
-    box-shadow var(--motion-standard) var(--motion-ease);
-}
-.btn:hover { background: var(--color-surface-tonal); border-color: var(--color-border-strong); color: var(--color-text); }
-.btn:disabled { background: var(--color-line); color: var(--color-muted); cursor: not-allowed; box-shadow: none; }
-.btn--primary { background: var(--color-action); border-color: var(--color-action); color: var(--color-on-action); box-shadow: var(--shadow-1); }
-.btn--primary:hover { background: var(--color-action-dark); border-color: var(--color-action-dark); color: var(--color-on-action); box-shadow: var(--shadow-2); }
-.btn--approve { background: var(--color-ok-fg); border-color: var(--color-ok-fg); color: var(--color-on-action); }
-.btn--approve:hover { color: var(--color-on-action); }
-.btn--danger { border-color: var(--color-no-fg); color: var(--color-no-fg); }
-.btn--danger:hover { color: var(--color-no-fg); border-color: var(--color-no-fg); }
-.btn--lg { min-height: var(--tap-lg); }
-.btn--link { border-color: transparent; background: transparent; color: var(--color-action); padding-inline: 0; }
-.field { display: flex; flex-direction: column; gap: var(--space-2); font-weight: var(--weight-semi); border: 0; padding: 0; margin: 0; min-width: 0; }
-.field legend { padding: 0 0 var(--space-2); }
-.input {
-  width: 100%; min-height: var(--tap); padding: 0 var(--space-3); border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-lg); background: var(--color-surface); color: var(--color-text);
-  font: inherit; font-weight: 400; transition: border-color var(--motion-fast) var(--motion-ease);
-}
-.input:hover { border-color: var(--color-border-strong); }
-textarea.input { padding: var(--space-3); resize: vertical; }
-.hint { color: var(--color-muted); font-weight: 400; font-size: var(--text-sm); }
-.error-text { color: var(--color-no-fg); font-weight: var(--weight-medium); }
-
-/* Toggle chips (priority, repeat type, weekdays, people) */
-.toggle {
-  min-height: var(--tap); padding: 0 var(--space-4); border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-pill); background: var(--color-surface); color: var(--color-text);
-  font: inherit; cursor: pointer;
-  transition: background-color var(--motion-fast) var(--motion-ease),
-    border-color var(--motion-fast) var(--motion-ease);
-}
-.toggle[aria-pressed="true"] { border: var(--border-thick) solid var(--color-action); background: var(--color-action-tint); font-weight: var(--weight-semi); }
-.toggle--dark[aria-pressed="true"] { background: var(--color-ink); color: var(--color-on-ink); border-color: var(--color-ink); }
-.toggle--pill { border-radius: var(--radius-pill); }
-
-/* Material 3 dropdown menu & date/search polish */
-input[type="date"].input { display: flex; align-items: center; }
-.m3-select { position: relative; min-width: var(--menu-width); }
-.m3-select__btn {
-  display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
-  text-align: left; cursor: pointer;
-}
-.m3-select__icon { flex: none; color: var(--color-muted); transition: transform var(--motion-fast) var(--motion-ease); }
-.m3-select__icon.is-open { transform: rotate(180deg); }
-.m3-menu {
-  position: absolute; top: calc(100% + var(--space-2)); left: 0; min-width: 100%; max-height: var(--menu-max-height); overflow-y: auto;
-  margin: 0; padding: var(--space-2); list-style: none; z-index: 30;
-  background: var(--color-surface); border-radius: var(--radius-xl); box-shadow: var(--shadow-2);
-  border: var(--border-width) solid var(--color-line);
-  transform-origin: top left;
-  animation: popover-enter var(--motion-standard) var(--motion-ease) both;
-}
-.m3-menu__item {
-  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
-  min-height: var(--tap); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-lg);
-  background: transparent; color: var(--color-text); font: inherit; font-weight: 400;
-  text-align: left; cursor: pointer;
-  transition: background-color var(--motion-fast) var(--motion-ease);
-}
-.m3-menu__item:hover { background: var(--color-surface-tonal); }
-.m3-menu__item.is-active { background: var(--color-action-tint); color: var(--color-ink); font-weight: var(--weight-semi); }
-
-/* Material 3 calendar popover */
-.m3-calendar {
-  position: absolute; top: calc(100% + var(--space-2)); left: 0; width: min(var(--calendar-width), calc(100vw - var(--space-7) - var(--space-7))); padding: var(--space-3); z-index: 30;
-  background: var(--color-surface); border-radius: var(--radius-2xl); box-shadow: var(--shadow-2);
-  border: var(--border-width) solid var(--color-line);
-  transform-origin: top left;
-  animation: popover-enter var(--motion-standard) var(--motion-ease) both;
-}
-.m3-cal__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-2); }
-.m3-cal__title { font-family: var(--font-heading); font-weight: var(--weight-semi); font-size: var(--text-md); }
-.m3-cal__nav {
-  width: var(--calendar-nav); height: var(--calendar-nav); border: 0; border-radius: 50%; background: transparent;
-  color: var(--color-text); font-size: var(--text-xl); line-height: 1; cursor: pointer;
-  display: inline-flex; align-items: center; justify-content: center;
-}
-.m3-cal__nav:hover { background: var(--color-surface-tonal); }
-.m3-cal__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--border-width); text-align: center; }
-.m3-cal__wk { font-size: var(--text-xs); color: var(--color-muted); font-weight: var(--weight-semi); padding: var(--space-1) 0; }
-.m3-cal__day {
-  width: var(--calendar-day); height: var(--calendar-day); margin: 0 auto; border: 0; border-radius: 50%;
-  background: transparent; color: var(--color-text); font: inherit; font-size: var(--text-sm);
-  cursor: pointer; transition: background-color var(--motion-fast) var(--motion-ease);
-}
-.m3-cal__day:hover:not(:disabled) { background: var(--color-surface-tonal); }
-.m3-cal__day.is-today:not(.is-selected) { border: var(--border-width) solid var(--color-action); color: var(--color-action); font-weight: var(--weight-semi); }
-.m3-cal__day.is-selected { background: var(--color-action); color: var(--color-on-action); font-weight: var(--weight-semi); }
-.m3-cal__day:disabled { color: var(--color-border-strong); opacity: .45; cursor: not-allowed; }
-
-input[type="date"].date-picker__native { display: none; }
 
 @keyframes popover-enter {
   from { opacity: 0; transform: translateY(calc(-1 * var(--space-1))) scale(.98); }
@@ -135,7 +43,9 @@ input[type="date"].date-picker__native { display: none; }
   }
 }
 
-@media (max-width: 700px) {
-  input[type="date"].date-picker__native { display: flex; }
-  .date-picker__custom { display: none; }
+@media (forced-colors: active) {
+  .btn, .input, .toggle, .pill, .card, .panel, .m3-menu, .m3-calendar {
+    border: var(--border-width) solid CanvasText;
+  }
+  :focus-visible { outline: var(--focus-ring) solid Highlight; box-shadow: none; }
 }

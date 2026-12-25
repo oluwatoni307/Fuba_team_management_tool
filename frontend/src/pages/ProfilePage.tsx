@@ -2,6 +2,7 @@ import { FormEvent, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../api'
 import { useAuth } from '../auth'
+import { WhatsAppNudge } from '../components/WhatsAppNudge'
 import { initials } from '../lib/format'
 import { LIMITS } from '../vocab.generated'
 
@@ -50,9 +51,13 @@ export function ProfilePage() {
             <input className="input" type="email" required aria-label="Teammate email" placeholder="Teammate email" value={email} onChange={(e) => setEmail(e.target.value)} />
             <button type="submit" className="btn btn--primary">Create invite link</button>
             {link && (
-              <div className="banner banner--ok" role="status">
+              <div className="banner banner--ok stack-sm" role="status">
                 <div>Send this link to them:</div>
                 <input className="input" readOnly aria-label="Invite link" value={link} onFocus={(e) => e.target.select()} />
+                <WhatsAppNudge
+                  label="Copy WhatsApp invite"
+                  text={`Hi — glad you’re joining us on FUBA.\n\nHere’s your private invite to get set up (takes ~1 min):\n${link}\n\nIf the link stops working, just reply here.`}
+                />
               </div>
             )}
           </form>

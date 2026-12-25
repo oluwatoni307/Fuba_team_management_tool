@@ -1,3 +1,4 @@
+from .asset import Asset
 from .base import Base
 from .deliverables import DeliverableSubmission, OccurrenceDeliverable, TaskDeliverable
 from .people import Invite, Membership, Team, User
@@ -12,7 +13,7 @@ from .work import (
 )
 
 __all__ = [
-    "Base", "Invite", "Membership", "Project", "Team", "User", "Artifact", "Comment",
+    "Asset", "Base", "Invite", "Membership", "Project", "Team", "User", "Artifact", "Comment",
     "TaskDeliverable", "OccurrenceDeliverable",
     "DeliverableSubmission",
     "Occurrence", "OccurrenceEvent", "Task", "TaskParticipant",

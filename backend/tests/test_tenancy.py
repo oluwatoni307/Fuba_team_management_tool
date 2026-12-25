@@ -24,6 +24,7 @@ OWN_SCOPE = {
     ("GET", "/api/me"), ("PATCH", "/api/me"), ("GET", "/api/members"),
     ("GET", "/api/tasks"), ("POST", "/api/tasks"), ("POST", "/api/invites"),
     ("GET", "/api/projects"), ("POST", "/api/projects"),
+    ("GET", "/api/assets"), ("POST", "/api/assets"), ("POST", "/api/assets/promote"),
 }
 BODIES = {
     ("PUT", "/api/tasks/{task_id}"): lambda ids: task_body(ids),
@@ -31,6 +32,7 @@ BODIES = {
     ("PUT", "/api/occurrences/{occ_id}/deliverables/{deliverable_id}"): lambda ids: {"text_content": "x"},
     ("POST", "/api/projects"): lambda ids: {"name": "Project"},
     ("PUT", "/api/projects/{project_id}"): lambda ids: {"name": "Changed"},
+    ("PATCH", "/api/assets/{asset_id}"): lambda ids: {"title": "Changed"},
     ("POST", "/api/occurrences/{occ_id}/reject"): lambda ids: {"note": "x"},
     ("POST", "/api/occurrences/{occ_id}/comments"): lambda ids: {"content": "x"},
     ("POST", "/api/occurrences/{occ_id}/artifacts/upload-url"): lambda ids: {"file_name": "a", "size": 1},
@@ -66,13 +68,17 @@ def world(team, db):
     ada.put(key["url"], content=b"x")
     art = ada.post(f"/api/occurrences/{occ}/artifacts",
                    json={"storage_key": key["storage_key"], "file_name": "a"}).json()
+    asset = ada.post("/api/assets", json={
+        "title": "Brand", "category": "brand", "owner_id": team["ids"]["ada"],
+        "usage_note": "Use externally", "external_url": "https://example.com/brand",
+    }).json()
     bootstrap_team(db, "Other", "Africa/Lagos", "Eve", "eve@y.com", PW)
     eve = make_client()
     eve.post("/api/auth/login", json={"email": "eve@y.com", "password": PW})
     return {
         "ids": team["ids"], "eve": eve,
         "real": {"task_id": t["id"], "occ_id": occ, "artifact_id": art["id"],
-                 "project_id": project["id"],
+                 "project_id": project["id"], "asset_id": asset["id"],
                  "deliverable_id": t["deliverables"][0]["id"]},
     }
 
@@ -91,7 +97,7 @@ def test_every_route_is_classified():
 
 @pytest.mark.parametrize("method,path", [r for r in _routes() if r not in PUBLIC])
 def test_signed_out_gets_401(method, path):
-    real = {k: uuid.uuid4() for k in ("task_id", "occ_id", "artifact_id")}
+    real = {k: uuid.uuid4() for k in ("task_id", "occ_id", "artifact_id", "project_id", "asset_id", "deliverable_id")}
     r = make_client().request(method, _fill(path, real), json={})
     assert r.status_code == 401
 

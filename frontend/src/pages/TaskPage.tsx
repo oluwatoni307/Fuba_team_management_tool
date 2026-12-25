@@ -6,6 +6,7 @@ import { HistoryList } from '../components/HistoryList'
 import { PriorityMark, RepeatIcon } from '../components/Marks'
 import { OccurrencePanel } from '../components/OccurrencePanel'
 import { ErrorBox, Loading } from '../components/States'
+import { WhatsAppNudge } from '../components/WhatsAppNudge'
 import { scheduleText, shortDate } from '../lib/format'
 import { useLoad } from '../lib/useLoad'
 import type { HistoryItem, Occurrence, TaskDetail } from '../types'
@@ -43,6 +44,8 @@ export function TaskPage() {
   const t = task.data
   if (!t) return <main className="page"><Loading rows={4} /></main>
   const isCurrent = !sp.get('o') || sp.get('o') === t.current_occurrence_id
+  const firstName = t.responsible.name.trim().split(/\s+/)[0] || t.responsible.name
+  const nudgeText = `Hey ${firstName} — "${t.name}" is ready for your attention on FUBA.\n\nOpen it here:\n${window.location.origin}/tasks/${t.id}`
 
   return (
     <main className="page">
@@ -73,6 +76,7 @@ export function TaskPage() {
           {t.participants.length > 0 && <span>With: {t.participants.map((p) => p.name).join(', ')}</span>}
           <span>Created by: {t.creator.name}{t.creator.id === me?.id ? ' (you)' : ''}</span>
         </div>
+        <WhatsAppNudge label="Copy WhatsApp nudge" text={nudgeText} />
       </div>
       {t.deliverables.length > 0 && (
         <section className="task-deliverables" aria-labelledby="task-deliverables-heading">

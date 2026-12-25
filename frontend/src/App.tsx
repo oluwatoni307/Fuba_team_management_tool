@@ -1,6 +1,7 @@
 import { Outlet, Route, Routes } from 'react-router-dom'
 import { RequireAuth } from './auth'
 import { Header } from './components/Header'
+import { AssetsPage } from './pages/AssetsPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { InvitePage } from './pages/InvitePage'
 import { LoginPage } from './pages/LoginPage'
@@ -25,6 +26,8 @@ export function App() {
         <Route path="/tasks/:id/edit" element={<TaskFormPage />} />
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/projects" element={<ProjectsPage />} />
+        <Route path="/assets" element={<AssetsPage />} />
+        <Route path="/assets/:id" element={<AssetsPage />} />
         <Route path="*" element={<main className="page"><h1>Page not found</h1></main>} />
       </Route>
     </Routes>

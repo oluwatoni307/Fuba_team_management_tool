@@ -1,35 +1,65 @@
-/* Design tokens. Every other stylesheet uses these and nothing else. */
+/* Indigo Cloth (Adire Editorial) design tokens. Single source of raw values. */
 :root {
-  --color-text: #1A2A44;
-  --color-text-2: #4D6A88;
-  --color-muted: #4D6A88;
-  --color-bg: #E9EEF4;
-  --color-surface: #F9FBFD;
-  --color-surface-tonal: #E9EEF4;
-  --color-surface-high: #C7D8E8;
-  --color-border: #C7D8E8;
-  --color-border-strong: #4D6A88;
-  --color-line: #E9EEF4;
-  --color-skeleton: #C7D8E8;
-  --color-action: #1A2A44;
-  --color-action-dark: #4D6A88;
-  --color-action-tint: #C7D8E8;
-  --color-accent: #8AA8C7;
-  --color-on-action: #F9FBFD;
-  --color-ink: #1A2A44;
-  --color-on-ink: #F9FBFD;
-  --color-wait-bg: #ffefc7;
-  --color-wait-fg: #7a4b00;
-  --color-wait-soft: #fff8e5;
-  --color-ok-bg: #d6f2e9;
-  --color-ok-fg: #0b5d4b;
-  --color-no-bg: #fde3e3;
-  --color-no-fg: #9b1c1c;
-  --color-high: #a8440f;
-  --color-overlay: rgb(26 42 68 / 45%);
+  /* Surfaces (L0 Canvas -> L1 Paper -> L2 Linen) */
+  --surface-canvas: #F5F3EE;
+  --surface-paper: #FCFBF8;
+  --surface-linen: #ECE8DF;
+  --indigo: #1B2D59;
+  --indigo-deep: #121F3F;
+  --indigo-tint: #E2E7F0;
+  --ochre: #8A5A0C;
+  --ochre-tint: #F5ECDC;
+  --ochre-soft: #FAF5EB;
+  --forest: #14533D;
+  --forest-tint: #E3F0EA;
+  --crimson: #8F1D1D;
+  --crimson-tint: #F8E5E3;
+  --terracotta: #963B0A;
+  --ink-body: #161A22;
+  --ink-muted: #505663;
+  --border-control: #8E897E;
+  --border-hairline: #D5D0C5;
 
-  --font-body: Inter, system-ui, sans-serif;
-  --font-heading: "Space Grotesk", Inter, system-ui, sans-serif;
+  /* Legacy semantic aliases (keep all downstream CSS working) */
+  --color-text: var(--ink-body);
+  --color-text-2: var(--ink-muted);
+  --color-muted: var(--ink-muted);
+  --color-bg: var(--surface-canvas);
+  --color-surface: var(--surface-paper);
+  --color-surface-tonal: var(--surface-linen);
+  --color-surface-high: var(--indigo-tint);
+  --color-border: var(--border-hairline);
+  --color-border-strong: var(--border-control);
+  --color-line: var(--border-hairline);
+  --color-skeleton: var(--border-hairline);
+  --color-action: var(--indigo);
+  --color-action-dark: var(--indigo-deep);
+  --color-action-tint: var(--indigo-tint);
+  --color-accent: var(--ochre);
+  --color-on-action: var(--surface-paper);
+  --color-ink: var(--indigo);
+  --color-on-ink: var(--surface-paper);
+  --color-wait-bg: var(--ochre-tint);
+  --color-wait-fg: var(--ochre);
+  --color-wait-soft: var(--ochre-soft);
+  --color-ok-bg: var(--forest-tint);
+  --color-ok-fg: var(--forest);
+  --color-no-bg: var(--crimson-tint);
+  --color-no-fg: var(--crimson);
+  --color-high: var(--terracotta);
+  --color-overlay: rgb(18 31 63 / 48%);
+
+  /* Status badge archetypes (non-color: bg, fg, bd, style, width, radius) */
+  --st-pending-bg: var(--surface-paper); --st-pending-fg: var(--ink-muted); --st-pending-bd: var(--border-control); --st-pending-style: dashed; --st-pending-w: 1px; --st-pending-r: 999px;
+  --st-awaiting-bg: var(--ochre-tint); --st-awaiting-fg: var(--ochre); --st-awaiting-bd: #B4781A; --st-awaiting-style: dotted; --st-awaiting-w: 1.5px; --st-awaiting-r: 999px;
+  --st-approved-bg: var(--forest-tint); --st-approved-fg: var(--forest); --st-approved-bd: #2C7A5D; --st-approved-style: solid; --st-approved-w: 1px; --st-approved-r: 999px;
+  --st-rejected-bg: var(--crimson-tint); --st-rejected-fg: var(--crimson); --st-rejected-bd: var(--crimson); --st-rejected-style: double; --st-rejected-w: 3px; --st-rejected-r: 4px;
+  --st-completed-bg: var(--indigo-tint); --st-completed-fg: var(--indigo); --st-completed-bd: var(--indigo); --st-completed-style: solid; --st-completed-w: 1px; --st-completed-r: 6px;
+  --st-upcoming-bg: var(--surface-linen); --st-upcoming-fg: var(--ink-muted); --st-upcoming-bd: var(--border-hairline); --st-upcoming-style: solid; --st-upcoming-w: 1px; --st-upcoming-r: 6px;
+
+  /* Typography */
+  --font-body: "IBM Plex Sans", system-ui, sans-serif;
+  --font-heading: "Source Serif 4", Georgia, serif;
   --text-xs: 12px;
   --text-sm: 13px;
   --text-md: 14px;
@@ -41,6 +71,7 @@
   --weight-semi: 600;
   --weight-bold: 700;
 
+  /* Spacing & radii */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -49,20 +80,34 @@
   --space-6: 24px;
   --space-7: 32px;
   --space-8: 40px;
-
+  --radius-sm: 4px;
+  --radius-stamp: 6px;
   --radius-md: 10px;
   --radius-lg: 12px;
   --radius-xl: 16px;
   --radius-2xl: 20px;
   --radius-pill: 999px;
-  --shadow-1: 0 1px 2px rgb(26 42 68 / 6%), 0 1px 3px 1px rgb(26 42 68 / 4%);
-  --shadow-2: 0 2px 6px 2px rgb(26 42 68 / 6%), 0 1px 2px rgb(26 42 68 / 8%);
-  --motion-fast: 120ms;
-  --motion-standard: 160ms;
-  --motion-ease: cubic-bezier(0.2, 0, 0, 1);
 
+  /* Elevation, focus & Crisp/Mechanical motion */
+  --shadow-1: 0 1px 2px rgb(18 31 63 / 6%), 0 1px 3px 1px rgb(18 31 63 / 4%);
+  --shadow-2: 0 2px 8px 2px rgb(18 31 63 / 8%), 0 1px 2px rgb(18 31 63 / 8%);
+  --focus-ring: 2px;
+  --focus-offset: 2px;
+  --focus-halo: 0 0 0 2px var(--surface-paper), 0 0 0 4px var(--indigo);
+  --motion-instant: 60ms;
+  --motion-fast: 100ms;
+  --motion-standard: 140ms;
+  --motion-slow: 200ms;
+  --motion-ease: cubic-bezier(0.2, 0, 0, 1);
+  --motion-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --lift-1: -1px;
+
+  /* Component dimensions */
   --tap: 44px;
   --tap-lg: 48px;
+  --btn-min: 92px;
+  --table-row: 52px;
+  --icon-sm: 14px;
   --menu-width: 170px;
   --menu-max-height: 280px;
   --calendar-width: 340px;

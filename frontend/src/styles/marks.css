@@ -1,0 +1,46 @@
+/* Non-color-dependent status badges (shape, border style, width, icon) and priority marks. */
+.pill {
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-xs); font-weight: var(--weight-semi); line-height: 1.25;
+  white-space: nowrap;
+  transition: background-color var(--motion-standard) var(--motion-ease),
+    border-color var(--motion-standard) var(--motion-ease),
+    color var(--motion-standard) var(--motion-ease);
+}
+.pill__icon { width: var(--icon-sm); height: var(--icon-sm); flex: none; }
+
+.pill--pending {
+  background: var(--st-pending-bg); color: var(--st-pending-fg);
+  border: var(--st-pending-w) var(--st-pending-style) var(--st-pending-bd);
+  border-radius: var(--st-pending-r);
+}
+.pill--awaiting {
+  background: var(--st-awaiting-bg); color: var(--st-awaiting-fg);
+  border: var(--st-awaiting-w) var(--st-awaiting-style) var(--st-awaiting-bd);
+  border-radius: var(--st-awaiting-r);
+}
+.pill--approved {
+  background: var(--st-approved-bg); color: var(--st-approved-fg);
+  border: var(--st-approved-w) var(--st-approved-style) var(--st-approved-bd);
+  border-radius: var(--st-approved-r);
+}
+.pill--rejected {
+  background: var(--st-rejected-bg); color: var(--st-rejected-fg);
+  border: var(--st-rejected-w) var(--st-rejected-style) var(--st-rejected-bd);
+  border-radius: var(--st-rejected-r);
+  letter-spacing: 0.02em;
+}
+.pill--completed {
+  background: var(--st-completed-bg); color: var(--st-completed-fg);
+  border: var(--st-completed-w) var(--st-completed-style) var(--st-completed-bd);
+  border-radius: var(--st-completed-r);
+}
+.pill--upcoming {
+  background: var(--st-upcoming-bg); color: var(--st-upcoming-fg);
+  border: var(--st-upcoming-w) var(--st-upcoming-style) var(--st-upcoming-bd);
+  border-radius: var(--st-upcoming-r);
+}
+
+.prio { font-size: var(--text-xs); font-weight: var(--weight-semi); color: var(--color-text-2); white-space: nowrap; }
+.prio--high { color: var(--color-high); }

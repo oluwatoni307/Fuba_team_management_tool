@@ -12,7 +12,7 @@ from sqlalchemy import Select, select
 from sqlalchemy.orm import Session, selectinload
 
 from .errors import NOT_FOUND, AppError
-from .models import Artifact, Membership, Occurrence, Project, Task, TaskParticipant, Team, User
+from .models import Artifact, Asset, Membership, Occurrence, Project, Task, TaskParticipant, Team, User
 
 
 def team_for_user(db: Session, user_id: uuid.UUID) -> Team | None:
@@ -31,6 +31,17 @@ def tasks_query(team_id: uuid.UUID) -> Select[Any]:
 
 def projects_query(team_id: uuid.UUID) -> Select[Any]:
     return select(Project).where(Project.team_id == team_id)
+
+
+def assets_query(team_id: uuid.UUID) -> Select[Any]:
+    return select(Asset).where(Asset.team_id == team_id)
+
+
+def team_asset(db: Session, team_id: uuid.UUID, asset_id: uuid.UUID) -> Asset:
+    asset = db.scalar(assets_query(team_id).where(Asset.id == asset_id))
+    if not asset:
+        raise AppError(404, NOT_FOUND)
+    return asset
 
 
 def team_project(db: Session, team_id: uuid.UUID, project_id: uuid.UUID) -> Project:

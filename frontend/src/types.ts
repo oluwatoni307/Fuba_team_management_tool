@@ -94,3 +94,13 @@ export interface Occurrence {
 export interface HistoryItem {
   id: string; scheduled_date: string; status: Status; file_count: number; comment_count: number
 }
+
+export type AssetCategory = 'brand' | 'template' | 'sop' | 'media' | 'output' | 'other'
+export type AssetStatus = 'approved' | 'archived'
+export interface Asset {
+  id: string; title: string; category: AssetCategory; status: AssetStatus
+  owner: User | null; usage_note: string; external_url: string | null
+  artifact: Pick<Artifact, 'id' | 'file_name' | 'file_type' | 'size'> | null
+  promoted_by: User | null; replaced_by: { id: string; title: string } | null
+  created_at: string; updated_at: string; archived_at: string | null
+}

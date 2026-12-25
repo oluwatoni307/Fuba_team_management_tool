@@ -1,0 +1,118 @@
+/* Buttons, form controls, toggle chips, selects, and date picker. */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-height: var(--tap); min-width: var(--btn-min); padding: 0 var(--space-5);
+  border: var(--border-width) solid var(--color-border-strong); border-radius: var(--radius-pill);
+  background: var(--color-surface); color: var(--color-text);
+  font: inherit; font-weight: var(--weight-semi); font-variant-numeric: tabular-nums;
+  white-space: nowrap; cursor: pointer;
+  transition: background-color var(--motion-fast) var(--motion-ease),
+    border-color var(--motion-fast) var(--motion-ease),
+    box-shadow var(--motion-fast) var(--motion-ease),
+    transform var(--motion-instant) var(--motion-ease);
+}
+.btn:hover:not(:disabled) { background: var(--color-surface-tonal); border-color: var(--color-ink); color: var(--color-text); }
+.btn:active:not(:disabled) { transform: translateY(var(--border-width)); }
+.btn:disabled { background: var(--color-surface-tonal); border-color: var(--color-border); color: var(--color-muted); cursor: not-allowed; box-shadow: none; }
+.btn--primary { background: var(--color-action); border-color: var(--color-action); color: var(--color-on-action); box-shadow: var(--shadow-1); }
+.btn--primary:hover:not(:disabled) { background: var(--color-action-dark); border-color: var(--color-action-dark); color: var(--color-on-action); box-shadow: var(--shadow-2); }
+.btn--approve { background: var(--color-ok-fg); border-color: var(--color-ok-fg); color: var(--color-on-action); }
+.btn--approve:hover:not(:disabled) { background: var(--color-ok-fg); border-color: var(--color-action-dark); color: var(--color-on-action); box-shadow: var(--shadow-1); }
+.btn--danger { background: var(--color-surface); border-color: var(--color-no-fg); color: var(--color-no-fg); }
+.btn--danger:hover:not(:disabled) { background: var(--color-no-bg); border-color: var(--color-no-fg); color: var(--color-no-fg); }
+.btn--lg { min-height: var(--tap-lg); }
+.btn--link { min-width: 0; border-color: transparent; background: transparent; color: var(--color-action); padding-inline: 0; }
+.btn--link:hover:not(:disabled) { background: transparent; border-color: transparent; color: var(--color-action-dark); text-decoration: underline; }
+
+.field { display: flex; flex-direction: column; gap: var(--space-2); font-weight: var(--weight-semi); border: 0; padding: 0; margin: 0; min-width: 0; }
+.field legend { padding: 0 0 var(--space-2); }
+.input {
+  width: 100%; min-height: var(--tap); padding: 0 var(--space-3);
+  border: var(--border-width) solid var(--color-border-strong); border-radius: var(--radius-lg);
+  background: var(--color-surface); color: var(--color-text);
+  font: inherit; font-weight: 400; font-variant-numeric: tabular-nums;
+  transition: border-color var(--motion-fast) var(--motion-ease);
+}
+.input:hover { border-color: var(--color-ink); }
+textarea.input { padding: var(--space-3); resize: vertical; }
+.hint { color: var(--color-muted); font-weight: 400; font-size: var(--text-sm); }
+.error-text { color: var(--color-no-fg); font-weight: var(--weight-medium); }
+
+/* Toggle chips (priority, repeat type, weekdays, people) */
+.toggle {
+  min-height: var(--tap); padding: 0 var(--space-4);
+  border: var(--border-width) solid var(--color-border-strong); border-radius: var(--radius-pill);
+  background: var(--color-surface); color: var(--color-text); font: inherit; cursor: pointer;
+  transition: background-color var(--motion-fast) var(--motion-ease),
+    border-color var(--motion-fast) var(--motion-ease),
+    transform var(--motion-instant) var(--motion-ease);
+}
+.toggle:hover { border-color: var(--color-ink); background: var(--color-surface-tonal); }
+.toggle:active { transform: translateY(var(--border-width)); }
+.toggle[aria-pressed="true"] { border: var(--border-thick) solid var(--color-action); background: var(--color-action-tint); color: var(--color-ink); font-weight: var(--weight-semi); }
+.toggle--dark[aria-pressed="true"] { background: var(--color-ink); color: var(--color-on-ink); border-color: var(--color-ink); }
+.toggle--pill { border-radius: var(--radius-pill); }
+
+/* Dropdown menu & date picker */
+input[type="date"].input { display: flex; align-items: center; }
+.m3-select { position: relative; min-width: var(--menu-width); }
+.m3-select__btn {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
+  text-align: left; cursor: pointer;
+}
+.m3-select__icon { flex: none; color: var(--color-muted); transition: transform var(--motion-fast) var(--motion-ease); }
+.m3-select__icon.is-open { transform: rotate(180deg); }
+.m3-menu {
+  position: absolute; top: calc(100% + var(--space-2)); left: 0; min-width: 100%; max-height: var(--menu-max-height); overflow-y: auto;
+  margin: 0; padding: var(--space-2); list-style: none; z-index: 30;
+  background: var(--color-surface); border-radius: var(--radius-xl); box-shadow: var(--shadow-2);
+  border: var(--border-width) solid var(--color-border-strong);
+  transform-origin: top left;
+  animation: popover-enter var(--motion-standard) var(--motion-ease) both;
+}
+.m3-menu__item {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+  min-height: var(--tap); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-lg);
+  background: transparent; color: var(--color-text); font: inherit; font-weight: 400;
+  text-align: left; cursor: pointer;
+  transition: background-color var(--motion-fast) var(--motion-ease);
+}
+.m3-menu__item:hover { background: var(--color-surface-tonal); }
+.m3-menu__item.is-active { background: var(--color-action-tint); color: var(--color-ink); font-weight: var(--weight-semi); }
+
+/* Calendar popover */
+.m3-calendar {
+  position: absolute; top: calc(100% + var(--space-2)); left: 0;
+  width: min(var(--calendar-width), calc(100vw - var(--space-7) - var(--space-7)));
+  padding: var(--space-3); z-index: 30;
+  background: var(--color-surface); border-radius: var(--radius-2xl); box-shadow: var(--shadow-2);
+  border: var(--border-width) solid var(--color-border-strong);
+  transform-origin: top left;
+  animation: popover-enter var(--motion-standard) var(--motion-ease) both;
+}
+.m3-cal__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-2); }
+.m3-cal__title { font-family: var(--font-heading); font-weight: var(--weight-semi); font-size: var(--text-md); }
+.m3-cal__nav {
+  width: var(--calendar-nav); height: var(--calendar-nav); border: 0; border-radius: 50%; background: transparent;
+  color: var(--color-text); font-size: var(--text-xl); line-height: 1; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.m3-cal__nav:hover { background: var(--color-surface-tonal); }
+.m3-cal__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--border-width); text-align: center; font-variant-numeric: tabular-nums; }
+.m3-cal__wk { font-size: var(--text-xs); color: var(--color-muted); font-weight: var(--weight-semi); padding: var(--space-1) 0; }
+.m3-cal__day {
+  width: var(--calendar-day); height: var(--calendar-day); margin: 0 auto; border: 0; border-radius: 50%;
+  background: transparent; color: var(--color-text); font: inherit; font-size: var(--text-sm);
+  cursor: pointer; transition: background-color var(--motion-fast) var(--motion-ease);
+}
+.m3-cal__day:hover:not(:disabled) { background: var(--color-surface-tonal); }
+.m3-cal__day.is-today:not(.is-selected) { border: var(--border-width) solid var(--color-action); color: var(--color-action); font-weight: var(--weight-semi); }
+.m3-cal__day.is-selected { background: var(--color-action); color: var(--color-on-action); font-weight: var(--weight-semi); }
+.m3-cal__day:disabled { color: var(--color-border-strong); opacity: .45; cursor: not-allowed; }
+
+input[type="date"].date-picker__native { display: none; }
+
+@media (max-width: 700px) {
+  input[type="date"].date-picker__native { display: flex; }
+  .date-picker__custom { display: none; }
+}

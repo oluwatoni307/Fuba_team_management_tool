@@ -120,8 +120,8 @@ export function TaskFormPage() {
         </fieldset>
         {recurring && <Weekdays value={f.weekdays} onChange={(v) => set('weekdays', v)} />}
         <div className="form-grid">
-          <label className="field">{recurring ? 'Starts' : 'Date'}
-            <DatePicker ariaLabel={recurring ? 'Starts' : 'Date'} min={editing ? undefined : me.today} value={f.start_date} onChange={(v) => set('start_date', v)} />
+          <label className="field">{recurring ? 'Starts' : 'Due date'}
+            <DatePicker ariaLabel={recurring ? 'Starts' : 'Due date'} min={editing ? undefined : me.today} value={f.start_date} onChange={(v) => set('start_date', v)} />
           </label>
           {f.recurrence_type === 'period' && (
             <label className="field">Ends (included)

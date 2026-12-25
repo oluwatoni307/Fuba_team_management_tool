@@ -2,7 +2,9 @@ import uuid
 from datetime import date
 from decimal import Decimal
 
-from pydantic import BaseModel, EmailStr, Field, HttpUrl, model_validator
+from typing import Literal
+
+from pydantic import BaseModel, EmailStr, Field, HttpUrl, field_validator, model_validator
 
 from .policy import (
     COMMENT_MAX,
@@ -103,3 +105,41 @@ class ArtifactIn(BaseModel):
     storage_key: str
     file_name: str = Field(min_length=1, max_length=FILE_NAME_MAX)
     file_type: str = Field(default="application/octet-stream", max_length=120)
+
+
+AssetCategory = Literal["brand", "template", "sop", "media", "output", "other"]
+AssetStatus = Literal["approved", "archived"]
+
+
+def _check_http_url(v: str | None) -> str | None:
+    s = v.strip() if v is not None else ""
+    if not s:
+        return None
+    if len(s) > 1000 or not s.lower().startswith(("https://", "http://")):
+        raise ValueError("URL must start with https:// or http:// (max 1000 chars)")
+    return s
+
+
+class AssetCreateIn(BaseModel):
+    title: str = Field(min_length=1, max_length=160)
+    category: AssetCategory
+    owner_id: uuid.UUID
+    usage_note: str = Field(default="", max_length=280)
+    external_url: str
+    _url = field_validator("external_url")(_check_http_url)
+
+
+class AssetPromoteIn(AssetCreateIn):
+    artifact_id: uuid.UUID
+    external_url: str | None = None
+    replaces_id: uuid.UUID | None = None
+
+
+class AssetUpdateIn(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=160)
+    category: AssetCategory | None = None
+    owner_id: uuid.UUID | None = None
+    usage_note: str | None = Field(default=None, max_length=280)
+    external_url: str | None = None
+    status: AssetStatus | None = None
+    _url = field_validator("external_url")(_check_http_url)
