@@ -21,7 +21,7 @@ router = APIRouter(prefix="/api", tags=["files"])
 @router.post("/occurrences/{occ_id}/artifacts/upload-url", dependencies=[Depends(require_xhr)])
 def upload_url(occ_id: uuid.UUID, body: UploadRequest, ctx: Ctx = Depends(current_ctx),
                db: Session = Depends(get_db)):
-    return artifacts.upload_url(db, ctx, occ_id, body.size)
+    return artifacts.upload_url(db, ctx, occ_id, body.size, body.file_name)
 
 
 @router.post("/occurrences/{occ_id}/artifacts", status_code=201, dependencies=[Depends(require_xhr)])

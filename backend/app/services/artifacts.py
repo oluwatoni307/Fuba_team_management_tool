@@ -39,8 +39,10 @@ def _validate_file_kind(file_name: str, file_type: str) -> str:
     return mime
 
 
-def upload_url(db: Session, ctx: Ctx, occurrence_id, size: int) -> dict:
+def upload_url(db: Session, ctx: Ctx, occurrence_id, size: int, file_name: str = "") -> dict:
     occ, _ = scope.team_occurrence(db, ctx.team.id, occurrence_id)
+    if file_name:
+        _validate_file_kind(file_name, "")
     limit = get_settings().max_upload_bytes
     if size > limit:
         raise AppError(413, f"Files can be up to {limit // (1024 * 1024)} MB")
