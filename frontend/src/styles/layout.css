@@ -8,10 +8,11 @@
 .avatar {
   display: inline-flex; align-items: center; justify-content: center; flex: none;
   width: var(--avatar); height: var(--avatar); border-radius: 50%;
-  background: var(--color-accent); color: var(--color-on-action);
+  background: var(--color-surface-tonal); color: var(--color-text);
+  border: var(--border-width) solid var(--color-border);
   font-size: var(--text-xs); font-weight: var(--weight-semi);
 }
-.avatar--lg { width: var(--avatar-lg); height: var(--avatar-lg); background: var(--color-ink); color: var(--color-on-ink); font-size: var(--text-md); }
+.avatar--lg { width: var(--avatar-lg); height: var(--avatar-lg); background: var(--color-surface-high); color: var(--color-text); border-color: var(--color-border-strong); font-size: var(--text-sm); }
 .page { max-width: var(--content-width); margin: 0 auto; padding: var(--space-7) var(--space-8); display: flex; flex-direction: column; gap: var(--space-6); }
 .page--narrow { max-width: var(--form-width); }
 .centered { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: var(--space-5); }
